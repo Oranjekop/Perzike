@@ -83,5 +83,3 @@ macOS 卸载脚本会清理当前服务和旧版 helper，核验应用标识后�
 Perzike 基于 [xishang0128/sparkle](https://github.com/xishang0128/sparkle) 修改并继续开发。Sparkle 派生自 [Clash Party（原 Mihomo Party）](https://github.com/mihomo-party-org/clash-party)。感谢原作者与贡献者。Perzike 按 GNU 通用公共许可证第 3 版发布，完整条款见 [LICENSE](LICENSE)。上游原有版权和许可声明应保留，Perzike 的修改及日期见 [提交记录](https://github.com/Oranjekop/Perzike/commits/master/)。
 
 系统服务源码从 [perzike-service](https://github.com/Oranjekop/perzike-service/tree/49f4ed6a96a4a91da3ba50bc0f49fb6d89fc28a2) 导入，许可证见 [native/perzike-service/LICENSE](native/perzike-service/LICENSE)。
-
-v1.0.0 以前已发布版本的项目源码及对应标签保存在[旧版源码归档](https://github.com/Oranjekop/Perzike-source-archive/tags)。
