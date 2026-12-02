@@ -34,6 +34,7 @@ const Mihomo: React.FC = () => {
   const { ipv6 } = controledMihomoConfig || {}
 
   const [upgrading, setUpgrading] = useState(false)
+  const [switchingCore, setSwitchingCore] = useState(false)
   const [showServiceModal, setShowServiceModal] = useState(false)
   const { data: serviceReady, mutate: refreshService } = useSWR(
     'core-service-ready',
@@ -75,7 +76,13 @@ const Mihomo: React.FC = () => {
   }
 
   const handleCoreChange = async (newCore: 'mihomo' | 'mihomo-alpha'): Promise<void> => {
-    handleConfigChangeWithRestart('core', newCore)
+    if (!newCore || newCore === core || switchingCore) return
+    setSwitchingCore(true)
+    try {
+      await handleConfigChangeWithRestart('core', newCore)
+    } finally {
+      setSwitchingCore(false)
+    }
   }
 
   return (
@@ -118,6 +125,7 @@ const Mihomo: React.FC = () => {
                 title="升级内核"
                 variant="light"
                 isLoading={upgrading}
+                isDisabled={switchingCore}
                 onPress={handleCoreUpgrade}
               >
                 <IoMdCloudDownload className="text-lg" />
@@ -131,11 +139,12 @@ const Mihomo: React.FC = () => {
             className="w-37.5"
             size="sm"
             selectedKeys={new Set([core])}
+            isDisabled={switchingCore || upgrading}
             disallowEmptySelection={true}
             onSelectionChange={(v) => handleCoreChange(v.currentKey as 'mihomo' | 'mihomo-alpha')}
           >
             <SelectItem key="mihomo">内置稳定版</SelectItem>
-            <SelectItem key="mihomo-alpha">内置预览版</SelectItem>
+            <SelectItem key="mihomo-alpha">{switchingCore ? '正在准备内核…' : '预览版'}</SelectItem>
           </Select>
         </SettingItem>
         <SettingItem title="内核进程优先级" divider>

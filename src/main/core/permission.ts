@@ -1,4 +1,5 @@
 import { execFile } from 'child_process'
+import { existsSync } from 'node:fs'
 import { promisify } from 'util'
 import { mihomoCorePath } from '../utils/dirs'
 import { checkCorePermissionPathSync, hasSetuidPermission } from './permission-check'
@@ -57,7 +58,9 @@ export async function manualGrantCorePermition(cores?: CoreName[]): Promise<void
     }
   }
 
-  const targetCores = cores || ['mihomo', 'mihomo-alpha']
+  const targetCores =
+    cores ||
+    (['mihomo', 'mihomo-alpha'] as const).filter((core) => existsSync(mihomoCorePath(core)))
   await Promise.all(targetCores.map((core) => grantPermission(core)))
 }
 
@@ -113,6 +116,8 @@ export async function revokeCorePermission(cores?: CoreName[]): Promise<void> {
     }
   }
 
-  const targetCores = cores || ['mihomo', 'mihomo-alpha']
+  const targetCores =
+    cores ||
+    (['mihomo', 'mihomo-alpha'] as const).filter((core) => existsSync(mihomoCorePath(core)))
   await Promise.all(targetCores.map((core) => revokePermission(core)))
 }

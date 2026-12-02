@@ -28,6 +28,7 @@ extraResources:
       - '!files/perzike-run.exe'
       - '!files/7za.exe'
       - '!files/enableLoopback.exe'
+      - '!sidecar/mihomo-alpha{,.exe}'
   - from: './build/icon.ico'
     to: 'runtime-icons/icon.ico'
   - from: './build/icon.png'

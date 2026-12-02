@@ -355,6 +355,10 @@ export async function startCore(detached = false): Promise<Promise<void>[]> {
   let corePath: string
   try {
     corePath = mihomoCorePath(core)
+    if (core === 'mihomo-alpha' && !existsSync(corePath)) {
+      await patchAppConfig({ core: 'mihomo' })
+      return startCore(detached)
+    }
   } catch (error) {
     if (core === 'system') {
       await patchAppConfig({ core: 'mihomo' })

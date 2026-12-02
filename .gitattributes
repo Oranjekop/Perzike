@@ -2,5 +2,3 @@ build/*.nsh text eol=lf
 build/linux/* text eol=lf
 build/macos/* text eol=lf
 build/pkg-scripts/* text eol=lf
-scripts/bundle-linux.sh text eol=lf
-scripts/linux-offline-installer.sh text eol=lf

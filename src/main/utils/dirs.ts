@@ -85,8 +85,21 @@ export function mihomoCoreDir(): string {
   return path.join(resourcesDir(), 'sidecar')
 }
 
+export function previewCorePath(): string {
+  if (process.platform === 'win32') {
+    return path.join(
+      process.env.ProgramW6432 || process.env.ProgramFiles || 'C:\\Program Files',
+      'Perzike-Mihomo',
+      'mihomo-alpha.exe'
+    )
+  }
+  const directory = process.platform === 'darwin' ? '/Library/Application Support' : '/var/lib'
+  return path.join(directory, 'Perzike-Mihomo', 'mihomo-alpha')
+}
+
 export function mihomoCorePath(core: string): string {
-  if (core === 'mihomo' || core === 'mihomo-alpha') {
+  if (core === 'mihomo-alpha') return previewCorePath()
+  if (core === 'mihomo') {
     const isWin = process.platform === 'win32'
     const coreName = `${core}${isWin ? '.exe' : ''}`
     const currentPath = path.join(mihomoCoreDir(), coreName)

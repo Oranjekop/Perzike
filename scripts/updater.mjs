@@ -37,7 +37,6 @@ if (process.env.SKIP_CHANGELOG !== '1') {
   changelog += `- [通用 PKG（Intel、Apple 芯片）](${downloadUrl}/perzike-macos-${version}-universal.pkg)\n\n`
   changelog += `- [卸载脚本（先退出应用）](${downloadUrl}/perzike-macos-${version}-universal-uninstall.command)\n\n`
   changelog += '\n#### Linux：\n\n'
-  changelog += `- [离线安装器（x64、ARM64、LoongArch64）](${downloadUrl}/perzike-linux-${version}-offline.sh)。下载后用 sh 运行。系统依赖由包管理器处理。\n\n`
   changelog += `- DEB：[64位](${downloadUrl}/perzike-linux-${version}-amd64.deb) | [ARM64](${downloadUrl}/perzike-linux-${version}-arm64.deb) | [loong64](${downloadUrl}/perzike-linux-${version}-loong64.deb)\n\n`
   changelog += `- RPM：[64位](${downloadUrl}/perzike-linux-${version}-x86_64.rpm) | [ARM64](${downloadUrl}/perzike-linux-${version}-aarch64.rpm) | [loong64](${downloadUrl}/perzike-linux-${version}-loongarch64.rpm)\n\n`
   changelog += `- PACMAN：[64位](${downloadUrl}/perzike-linux-${version}-x64.pkg.tar.zst) | [ARM64](${downloadUrl}/perzike-linux-${version}-aarch64.pkg.tar.zst) | [loong64](${downloadUrl}/perzike-linux-${version}-loong64.pkg.tar.zst)`

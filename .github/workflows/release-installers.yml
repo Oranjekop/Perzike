@@ -140,11 +140,16 @@ jobs:
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             pnpm build:win nsis --x64 --arm64 --config .bundle-builder.json
             test -s "dist/perzike-windows-${{ inputs.package_version }}-setup.exe"
+            for unpacked in dist/win-unpacked dist/win-arm64-unpacked; do
+              test -s "$unpacked/resources/sidecar/mihomo.exe"
+              test ! -e "$unpacked/resources/sidecar/mihomo-alpha.exe"
+            done
           else
             pnpm build:mac --universal --config .bundle-builder.json
             test -s "dist/perzike-macos-${{ inputs.package_version }}-universal.pkg"
             contents=dist/mac-universal/Perzike.app/Contents
-            for file in MacOS/Perzike Resources/sidecar/mihomo Resources/sidecar/mihomo-alpha Resources/files/perzike-service; do
+            test ! -e "$contents/Resources/sidecar/mihomo-alpha"
+            for file in MacOS/Perzike Resources/sidecar/mihomo Resources/files/perzike-service; do
               lipo "$contents/$file" -verify_arch x86_64 arm64
             done
           fi
@@ -170,22 +175,3 @@ jobs:
           fi
 
           gh release upload "$TAG_NAME" "${ASSETS[@]}" --clobber
-
-  linux_bundle:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Bundle and Upload Linux Offline Installer
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG_NAME: ${{ inputs.tag_name }}
-          PACKAGE_VERSION: ${{ inputs.package_version }}
-        shell: bash
-        run: |
-          packages="$RUNNER_TEMP/linux-packages"
-          gh release download "$TAG_NAME" --dir "$packages" \
-            --pattern '*.deb' --pattern '*.rpm' --pattern '*.pkg.tar.zst'
-          output="$RUNNER_TEMP/perzike-linux-$PACKAGE_VERSION-offline.sh"
-          bash scripts/bundle-linux.sh "$PACKAGE_VERSION" "$packages" "$output"
-          gh release upload "$TAG_NAME" "$output" --clobber

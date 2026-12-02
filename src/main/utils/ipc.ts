@@ -169,6 +169,10 @@ function ipcErrorWrapper<T>( // eslint-disable-next-line @typescript-eslint/no-e
 }
 
 async function patchAppConfigWithServiceSync(patch: Partial<AppConfig>): Promise<void> {
+  if (patch.core === 'mihomo-alpha') {
+    const { ensurePreviewCore } = await import('../core/preview')
+    await ensurePreviewCore()
+  }
   await patchAppConfig(patch)
 
   if (!('saveLogs' in patch || 'maxLogFileSizeMB' in patch)) {

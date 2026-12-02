@@ -10,7 +10,7 @@
 
 ## 特性
 
-- 内置稳定版和预览版 Mihomo 内核，支持规则代理、系统代理和 TUN。
+- 内置稳定版 Mihomo 内核，首次切换到预览版时按需下载，支持规则代理、系统代理和 TUN。
 - 支持订阅管理、Sub-Store 和配置覆写。
 - 支持本地备份与 WebDAV 备份、恢复。
 - 支持连接查看和流量统计。
@@ -60,7 +60,7 @@ pnpm dev
 
 仓库的 GitHub Actions 在推送版本标签后构建并发布文件。Linux LoongArch 使用 CI 中的专用 Electron 和打包配置。
 
-正式版与测试版均提供 Windows x64/ARM64 NSIS 安装包、macOS Intel/Apple 芯片通用 PKG 和 Linux 离线安装器。Linux 下载后运行 `sh perzike-linux-<版本>-offline.sh`，安装器会按系统架构调用 APT、DNF、Zypper 或 Pacman。发布页也提供各架构的原生包。系统依赖由包管理器处理，可能需要联网。
+正式版与测试版均提供 Windows x64/ARM64 NSIS 安装包、macOS Intel/Apple 芯片通用 PKG，以及 Linux x64、ARM64 和 LoongArch64 的 DEB、RPM、Pacman 原生包。
 
 从 1.26.x 迁移到 v1.0.0 时，请从发布页下载安装包并手动安装。旧客户端会将 1.0.0 判为较早版本。
 

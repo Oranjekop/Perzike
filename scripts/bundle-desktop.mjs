@@ -21,7 +21,7 @@ if (process.argv[2] === 'stage-x64') {
 } else if (process.platform === 'darwin') {
   renameSync('extra', `${staging}/arm64`)
   cpSync(`${staging}/arm64`, 'extra', { recursive: true })
-  for (const relative of ['sidecar/mihomo', 'sidecar/mihomo-alpha', 'files/perzike-service']) {
+  for (const relative of ['sidecar/mihomo', 'files/perzike-service']) {
     const output = `extra/${relative}`
     execFileSync('lipo', [
       '-create',

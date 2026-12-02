@@ -397,10 +397,7 @@ async function hasBundledCoreAccess(): Promise<boolean> {
   const coreDir = mihomoCoreDir()
   try {
     await access(coreDir, constants.R_OK)
-    await Promise.all([
-      access(path.join(coreDir, 'mihomo.exe'), constants.R_OK),
-      access(path.join(coreDir, 'mihomo-alpha.exe'), constants.R_OK)
-    ])
+    await access(path.join(coreDir, 'mihomo.exe'), constants.R_OK)
     return true
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code

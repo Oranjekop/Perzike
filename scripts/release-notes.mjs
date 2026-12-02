@@ -110,8 +110,15 @@ const changedFiles = parseChangedFiles(previousTag, currentRef)
 const commits = parseCommits(previousTag, currentRef)
 const bullets = []
 
+if (changedFiles.some(({ path }) => path === 'src/main/core/preview.ts')) {
+  bullets.push('安装包内置 Mihomo 稳定版，首次切换到预览版时下载并校验 SHA-256')
+}
+if (changedFiles.some(({ path, status }) => path === 'scripts/bundle-linux.sh' && status === 'D')) {
+  bullets.push('Linux 改为按架构提供 DEB、RPM 和 Pacman 原生安装包')
+}
+
 if (version === '1.0.0') {
-  bullets.push('Perzike 首版，提供 Windows 双架构 NSIS、macOS 通用 PKG 和 Linux 离线安装器')
+  bullets.push('Perzike 首版，提供 Windows 双架构 NSIS、macOS 通用 PKG 和 Linux 原生安装包')
 }
 
 for (const commit of commits) {
