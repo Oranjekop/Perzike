@@ -4,7 +4,10 @@ import { electronAPI } from '@electron-toolkit/preload'
 // Custom APIs for renderer
 const api = {
   webUtils: webUtils,
-  platform: process.platform
+  platform: process.platform,
+  canUninstall: process.argv.includes('--perzike-can-uninstall'),
+  acrylicEnabled: process.argv.includes('--perzike-acrylic'),
+  nativeBackdropEnabled: process.argv.includes('--perzike-native-backdrop')
 }
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

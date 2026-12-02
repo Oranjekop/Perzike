@@ -2,7 +2,6 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
-import { HeroUIProvider } from '@heroui/react'
 import { init, platform } from '@renderer/utils/init'
 import '@renderer/assets/main.css'
 import App from '@renderer/App'
@@ -14,13 +13,12 @@ import { OverrideConfigProvider } from './hooks/use-override-config'
 import { ProfileConfigProvider } from './hooks/use-profile-config'
 import { RulesProvider } from './hooks/use-rules'
 import { GroupsProvider } from './hooks/use-groups'
+import { ProxiesStateProvider } from './hooks/use-proxies-state'
 import AppNotificationProvider from './components/base/app-notification-provider'
 
 let F12Count = 0
 
-if (!window.location.hash) {
-  window.history.replaceState(null, '', '#/proxies')
-}
+document.documentElement.classList.toggle('app-acrylic', window.api.acrylicEnabled)
 
 init().then(() => {
   document.addEventListener('keydown', (e) => {
@@ -49,27 +47,27 @@ init().then(() => {
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <HeroUIProvider>
-      <NextThemesProvider attribute="class" enableSystem defaultTheme="dark">
-        <AppNotificationProvider />
-        <BaseErrorBoundary>
-          <HashRouter>
-            <AppConfigProvider>
-              <ControledMihomoConfigProvider>
-                <ProfileConfigProvider>
-                  <OverrideConfigProvider>
-                    <GroupsProvider>
+    <NextThemesProvider attribute="class" enableSystem defaultTheme="dark">
+      <AppNotificationProvider />
+      <BaseErrorBoundary>
+        <HashRouter>
+          <AppConfigProvider>
+            <ControledMihomoConfigProvider>
+              <ProfileConfigProvider>
+                <OverrideConfigProvider>
+                  <GroupsProvider>
+                    <ProxiesStateProvider>
                       <RulesProvider>
                         <App />
                       </RulesProvider>
-                    </GroupsProvider>
-                  </OverrideConfigProvider>
-                </ProfileConfigProvider>
-              </ControledMihomoConfigProvider>
-            </AppConfigProvider>
-          </HashRouter>
-        </BaseErrorBoundary>
-      </NextThemesProvider>
-    </HeroUIProvider>
+                    </ProxiesStateProvider>
+                  </GroupsProvider>
+                </OverrideConfigProvider>
+              </ProfileConfigProvider>
+            </ControledMihomoConfigProvider>
+          </AppConfigProvider>
+        </HashRouter>
+      </BaseErrorBoundary>
+    </NextThemesProvider>
   </React.StrictMode>
 )

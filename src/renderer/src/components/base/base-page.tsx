@@ -1,4 +1,4 @@
-import { Button, Divider } from '@heroui/react'
+import { Button } from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import { platform } from '@renderer/utils/init'
 import { isAlwaysOnTop, setAlwaysOnTop } from '@renderer/utils/ipc'
@@ -41,23 +41,22 @@ const BasePage = forwardRef<HTMLDivElement, Props>((props, ref) => {
   })
 
   return (
-    <div ref={contentRef} className="w-full h-full">
+    <div ref={contentRef} className="app-page w-full h-full">
       <div
-        className={`sticky top-0 h-12.25 w-full ${disableAnimation ? 'bg-background/95 backdrop-blur-sm' : 'bg-transparent backdrop-blur'}`}
+        className={`app-page-header sticky top-0 z-40 h-[var(--app-titlebar-height)] w-full ${disableAnimation ? 'bg-background/95 backdrop-blur-sm' : 'bg-transparent backdrop-blur'}`}
       >
-        <div className="app-drag p-2 flex justify-between h-12 items-center">
-          <div className="title h-full text-lg leading-8">{props.title}</div>
+        <div className="app-drag px-4 flex justify-between h-full translate-y-[3px] items-center">
+          <div className="title app-page-title h-full flex items-center">{props.title}</div>
           <div
             style={{ marginRight: overlayWidth }}
             className="header flex gap-1 h-full items-center"
           >
             {props.header}
             <Button
-              data-react-aria-top-layer="true"
-              style={{ zIndex: 60 }}
               size="sm"
-              className="app-nodrag relative"
+              className="app-nodrag"
               isIconOnly
+              title="窗口置顶"
               variant="light"
               color={onTop ? 'primary' : 'default'}
               onPress={async () => {
@@ -74,11 +73,9 @@ const BasePage = forwardRef<HTMLDivElement, Props>((props, ref) => {
             />
           </div>
         </div>
-
-        <Divider />
       </div>
       <div
-        className={`content h-[calc(100vh-49px)] overflow-y-auto custom-scrollbar ${props.contentClassName ?? ''}`}
+        className={`content app-page-content h-[calc(100vh-var(--app-titlebar-height))] overflow-y-auto custom-scrollbar ${props.contentClassName ?? ''}`}
       >
         {props.children}
       </div>

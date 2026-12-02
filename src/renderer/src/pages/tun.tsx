@@ -1,19 +1,31 @@
-import { Button, Input, Switch, Tab, Tabs } from '@heroui/react'
+import { Button, Input, Select, SelectItem, Switch, Tab, Tabs } from '@renderer/components/ui'
 import BasePage from '@renderer/components/base/base-page'
 import SettingCard from '@renderer/components/base/base-setting-card'
 import SettingItem from '@renderer/components/base/base-setting-item'
 import EditableList from '@renderer/components/base/base-list-editor'
 import { useControledMihomoConfig } from '@renderer/hooks/use-controled-mihomo-config'
-import { restartCore, setupFirewall } from '@renderer/utils/ipc'
+import { mihomoVersion, restartCore, setupFirewall } from '@renderer/utils/ipc'
 import { platform } from '@renderer/utils/init'
-import React, { Key, useState } from 'react'
+import React, { Key, useEffect, useState } from 'react'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import { notify } from '@renderer/utils/notification'
+import PubSub from 'pubsub-js'
+import useSWR from 'swr'
+
+const supportsMipsVersion = (version: string | undefined, minimumPatch: number): boolean => {
+  const match = /^v?(\d+)\.(\d+)\.(\d+)(?:$|[-+])/i.exec(version ?? '')
+  if (!match) return false
+  const [major, minor, patch] = match.slice(1).map(Number)
+  return major > 1 || (major === 1 && (minor > 19 || (minor === 19 && patch >= minimumPatch)))
+}
 
 const Tun: React.FC = () => {
   const { controledMihomoConfig, patchControledMihomoConfig } = useControledMihomoConfig()
   const { appConfig, patchAppConfig } = useAppConfig()
-  const { autoSetDNSMode = 'none' } = appConfig || {}
+  const { data: coreVersion, mutate: refreshCoreVersion } = useSWR('mihomoVersion', mihomoVersion)
+  const mipsSupported = supportsMipsVersion(coreVersion?.version, 31)
+  const congestionSupported = supportsMipsVersion(coreVersion?.version, 32)
+  const { autoSetDNSMode = 'exec' } = appConfig || {}
   const { tun } = controledMihomoConfig || {}
   const [loading, setLoading] = useState(false)
   const {
@@ -29,6 +41,20 @@ const Tun: React.FC = () => {
     mtu = 1500
   } = tun || {}
   const [changed, setChanged] = useState(false)
+  const [congestionController, setCongestionController] =
+    useState<MihomoTunConfig['congestion-controller']>()
+  useEffect(() => {
+    const token = PubSub.subscribe('mihomo-core-changed', () => {
+      void refreshCoreVersion()
+    })
+    const unsubscribeCoreStarted = window.electron.ipcRenderer.on('core-started', () => {
+      void refreshCoreVersion()
+    })
+    return () => {
+      PubSub.unsubscribe(token)
+      unsubscribeCoreStarted()
+    }
+  }, [refreshCoreVersion])
   const [values, originSetValues] = useState({
     device,
     stack,
@@ -47,6 +73,12 @@ const Tun: React.FC = () => {
   }
 
   const onSave = async (patch: Partial<MihomoConfig>): Promise<void> => {
+    if (values.stack === 'mips' && !mipsSupported) {
+      notify('当前内核不支持 MIPS 堆栈（需要 Mihomo v1.19.31 或更新版本）', {
+        variant: 'danger'
+      })
+      return
+    }
     await patchControledMihomoConfig(patch)
     await restartCore()
     setChanged(false)
@@ -56,7 +88,6 @@ const Tun: React.FC = () => {
     <>
       <BasePage
         title="虚拟网卡设置"
-        contentClassName="no-scrollbar"
         header={
           changed && (
             <Button
@@ -68,6 +99,11 @@ const Tun: React.FC = () => {
                   tun: {
                     device: values.device,
                     stack: values.stack,
+                    ...(values.stack === 'mips' &&
+                    congestionSupported &&
+                    congestionController !== undefined
+                      ? { 'congestion-controller': congestionController }
+                      : {}),
                     'auto-route': values.autoRoute,
                     'auto-redirect': values.autoRedirect,
                     'auto-detect-interface': values.autoDetectInterface,
@@ -87,7 +123,7 @@ const Tun: React.FC = () => {
       >
         <SettingCard className="tun-settings">
           {platform === 'win32' && (
-            <SettingItem compatKey="legacy" title="重设防火墙" divider>
+            <SettingItem title="重设防火墙" divider>
               <Button
                 size="sm"
                 color="primary"
@@ -96,7 +132,7 @@ const Tun: React.FC = () => {
                   setLoading(true)
                   try {
                     await setupFirewall()
-                    notify('防火墙重设成功')
+                    notify('防火墙重设成功', { variant: 'success' })
                     await restartCore()
                   } catch (e) {
                     notify(e, { variant: 'danger' })
@@ -110,11 +146,15 @@ const Tun: React.FC = () => {
             </SettingItem>
           )}
           {platform === 'darwin' && (
-            <SettingItem compatKey="legacy" title="自动设置系统 DNS" divider>
+            <SettingItem title="自动设置系统 DNS" divider>
               <Tabs
                 size="sm"
                 color="primary"
                 selectedKey={autoSetDNSMode}
+                classNames={{
+                  cursor: 'bg-primary',
+                  tabContent: 'group-data-[selected=true]:text-primary-foreground'
+                }}
                 onSelectionChange={async (key: Key) => {
                   await patchAppConfig({ autoSetDNSMode: key as 'none' | 'exec' | 'service' })
                 }}
@@ -125,22 +165,64 @@ const Tun: React.FC = () => {
               </Tabs>
             </SettingItem>
           )}
-          <SettingItem compatKey="legacy" title="Tun 模式堆栈" divider>
+          <SettingItem
+            title="Tun 模式堆栈"
+            actions={
+              !mipsSupported && (
+                <span className="ml-2 text-xs text-default-400">MIPS 需 v1.19.31+</span>
+              )
+            }
+            divider
+          >
             <Tabs
               size="sm"
               color="primary"
               selectedKey={values.stack}
-              onSelectionChange={(key: Key) => setValues({ ...values, stack: key as TunStack })}
+              classNames={{
+                cursor: 'bg-primary',
+                tabContent: 'group-data-[selected=true]:text-primary-foreground'
+              }}
+              onSelectionChange={(key: Key) => {
+                if (key === 'mips' && !mipsSupported) return
+                setValues({ ...values, stack: key as TunStack })
+              }}
             >
               <Tab key="gvisor" title="gVisor" />
               <Tab key="mixed" title="Mixed" />
               <Tab key="system" title="System" />
-              <Tab key="mips" title="MIPS" />
+              <Tab key="mips" title="MIPS" isDisabled={!mipsSupported} />
             </Tabs>
           </SettingItem>
+          {values.stack === 'mips' && congestionSupported && (
+            <SettingItem title="TCP 拥塞控制" divider>
+              <Select
+                aria-label="TCP 拥塞控制"
+                size="sm"
+                className="w-36"
+                disallowEmptySelection
+                selectedKeys={[
+                  (congestionController ?? tun?.['congestion-controller']) || 'default'
+                ]}
+                onSelectionChange={(keys) => {
+                  const key = keys.currentKey
+                  if (!key) return
+                  setCongestionController(
+                    key === 'default' ? '' : (key as MihomoTunConfig['congestion-controller'])
+                  )
+                  setChanged(true)
+                }}
+              >
+                <SelectItem key="default">跟随内核</SelectItem>
+                <SelectItem key="cubic">CUBIC</SelectItem>
+                <SelectItem key="reno">Reno</SelectItem>
+                <SelectItem key="bbr">BBR</SelectItem>
+                <SelectItem key="bbr3">BBR3</SelectItem>
+              </Select>
+            </SettingItem>
+          )}
           {platform !== 'darwin' && (
             <>
-              <SettingItem compatKey="legacy" title="Tun 网卡名称" divider>
+              <SettingItem title="Tun 网卡名称" divider>
                 <Input
                   size="sm"
                   className="w-25"
@@ -150,7 +232,7 @@ const Tun: React.FC = () => {
                   }}
                 />
               </SettingItem>
-              <SettingItem compatKey="legacy" title="严格路由" divider>
+              <SettingItem title="严格路由" divider>
                 <Switch
                   size="sm"
                   isSelected={values.strictRoute}
@@ -161,7 +243,7 @@ const Tun: React.FC = () => {
               </SettingItem>
             </>
           )}
-          <SettingItem compatKey="legacy" title="自动设置路由规则" divider>
+          <SettingItem title="自动设置路由规则" divider>
             <Switch
               size="sm"
               isSelected={values.autoRoute}
@@ -171,7 +253,7 @@ const Tun: React.FC = () => {
             />
           </SettingItem>
           {platform === 'linux' && (
-            <SettingItem compatKey="legacy" title="自动设置TCP重定向" divider>
+            <SettingItem title="自动设置TCP重定向" divider>
               <Switch
                 size="sm"
                 isSelected={values.autoRedirect}
@@ -181,7 +263,7 @@ const Tun: React.FC = () => {
               />
             </SettingItem>
           )}
-          <SettingItem compatKey="legacy" title="自动选择流量出口" divider>
+          <SettingItem title="自动选择流量出口" divider>
             <Switch
               size="sm"
               isSelected={values.autoDetectInterface}
@@ -190,7 +272,7 @@ const Tun: React.FC = () => {
               }}
             />
           </SettingItem>
-          <SettingItem compatKey="legacy" title="ICMP 转发" divider>
+          <SettingItem title="ICMP 转发" divider>
             <Switch
               size="sm"
               isSelected={!values.disableIcmpForwarding}
@@ -199,7 +281,7 @@ const Tun: React.FC = () => {
               }}
             />
           </SettingItem>
-          <SettingItem compatKey="legacy" title="MTU" divider>
+          <SettingItem title="MTU" divider>
             <Input
               size="sm"
               type="number"
@@ -214,7 +296,7 @@ const Tun: React.FC = () => {
               }}
             />
           </SettingItem>
-          <SettingItem compatKey="legacy" title="DNS 劫持，使用逗号分割多个值" divider>
+          <SettingItem title="DNS 劫持，使用逗号分割多个值" divider>
             <Input
               size="sm"
               className="w-[50%]"

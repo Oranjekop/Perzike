@@ -1,4 +1,4 @@
-import { Button } from '@heroui/react'
+import { Button } from '@renderer/components/ui'
 import { JSX, ReactNode } from 'react'
 import { ErrorBoundary, FallbackProps } from 'react-error-boundary'
 
@@ -30,7 +30,7 @@ const ErrorFallback = ({ error }: FallbackProps): JSX.Element => {
         size="sm"
         color="primary"
         variant="flat"
-        onPress={() => open('https://github.com/xishang0128/sparkle/issues/new/choose')}
+        onPress={() => open('https://github.com/Oranjekop/Perzike/issues/new/choose')}
       >
         GitHub
       </Button> */}

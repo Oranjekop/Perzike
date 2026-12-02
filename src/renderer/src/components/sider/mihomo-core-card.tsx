@@ -1,4 +1,5 @@
-import { Button, Card, CardBody, CardFooter, Tooltip } from '@heroui/react'
+import SidebarNavButton from './sidebar-nav-button'
+import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import { calcTraffic } from '@renderer/utils/calc'
 import { mihomoVersion, restartCore } from '@renderer/utils/ipc'
 import React, { useEffect, useState } from 'react'
@@ -45,44 +46,40 @@ const MihomoCoreCard: React.FC<Props> = (props) => {
     const token = PubSub.subscribe('mihomo-core-changed', () => {
       mutate()
     })
-    const unsubscribeMihomoMemory = window.electron.ipcRenderer.on(
-      'mihomoMemory',
-      (_e, info: ControllerMemory) => {
-        setMem(info.inuse)
-      }
-    )
-    const unsubscribeCoreStarted = window.electron.ipcRenderer.on('core-started', () => {
+    window.electron.ipcRenderer.on('mihomoMemory', (_e, info: ControllerMemory) => {
+      setMem(info.inuse)
+    })
+    window.electron.ipcRenderer.on('core-started', () => {
       mutate()
     })
     return (): void => {
       PubSub.unsubscribe(token)
-      unsubscribeMihomoMemory()
-      unsubscribeCoreStarted()
+      window.electron.ipcRenderer.removeAllListeners('mihomoMemory')
+      window.electron.ipcRenderer.removeAllListeners('core-started')
     }
   }, [])
 
   if (iconOnly) {
     return (
       <div className={`${mihomoCoreCardStatus} flex justify-center`}>
-        <Tooltip content="内核设置" placement="right">
-          <Button
-            size="sm"
-            isIconOnly
-            color={match ? 'primary' : 'default'}
-            variant={match ? 'solid' : 'light'}
-            onPress={() => {
-              navigate('/mihomo')
-            }}
-          >
-            <LuCpu className="text-[20px]" />
-          </Button>
-        </Tooltip>
+        <SidebarNavButton
+          label="内核设置"
+          size="sm"
+          color={match ? 'primary' : 'default'}
+          variant={match ? 'solid' : 'light'}
+          onPress={() => {
+            navigate('/mihomo')
+          }}
+        >
+          <LuCpu className="text-[20px]" />
+        </SidebarNavButton>
       </div>
     )
   }
 
   return (
     <div
+      ref={setNodeRef}
       style={{
         position: 'relative',
         transform: CSS.Transform.toString(transform),
@@ -94,18 +91,12 @@ const MihomoCoreCard: React.FC<Props> = (props) => {
       {mihomoCoreCardStatus === 'col-span-2' ? (
         <Card
           fullWidth
-          ref={setNodeRef}
           {...attributes}
           {...listeners}
-          className={`${match ? 'bg-primary' : 'hover:bg-primary/30'} ${isDragging ? `${disableAnimation ? '' : 'scale-[0.95]'} tap-highlight-transparent` : ''}`}
+          className={`${match ? 'bg-primary' : 'hover:bg-content2'} transition-colors ${isDragging ? `${disableAnimation ? '' : 'scale-[0.95]'} tap-highlight-transparent` : ''}`}
         >
           <CardBody>
-            <div
-              ref={setNodeRef}
-              {...attributes}
-              {...listeners}
-              className="flex justify-between h-8"
-            >
+            <div {...attributes} {...listeners} className="flex justify-between h-8">
               <h3
                 className={`text-md font-bold leading-8 ${match ? 'text-primary-foreground' : 'text-foreground'} `}
               >
@@ -122,9 +113,7 @@ const MihomoCoreCard: React.FC<Props> = (props) => {
                   try {
                     setRestarting(true)
                     await restartCore()
-                    await new Promise((resolve) => {
-                      setTimeout(resolve, 2000)
-                    })
+                    await new Promise((resolve) => setTimeout(resolve, 2000))
                     setRestarting(false)
                   } catch (e) {
                     notify(e, { variant: 'danger' })
@@ -151,10 +140,9 @@ const MihomoCoreCard: React.FC<Props> = (props) => {
       ) : (
         <Card
           fullWidth
-          ref={setNodeRef}
           {...attributes}
           {...listeners}
-          className={`${match ? 'bg-primary' : 'hover:bg-primary/30'} ${isDragging ? `${disableAnimation ? '' : 'scale-[0.95]'} tap-highlight-transparent` : ''}`}
+          className={`${match ? 'bg-primary' : 'hover:bg-content2'} transition-colors ${isDragging ? `${disableAnimation ? '' : 'scale-[0.95]'} tap-highlight-transparent` : ''}`}
         >
           <CardBody className="pb-1 pt-0 px-0 overflow-y-visible">
             <div className="flex justify-between">

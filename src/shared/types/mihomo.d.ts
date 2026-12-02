@@ -55,6 +55,7 @@ interface MihomoConfig {
 interface MihomoTunConfig {
   enable?: boolean
   stack?: TunStack
+  'congestion-controller'?: '' | 'cubic' | 'reno' | 'bbr' | 'bbr3'
   'auto-route'?: boolean
   'auto-redirect'?: boolean
   'auto-detect-interface'?: boolean
@@ -141,5 +142,4 @@ interface MihomoProfileConfig {
 interface ProxyProviderConfig {
   path?: string
   url?: string
-  'age-secret-key'?: string
 }

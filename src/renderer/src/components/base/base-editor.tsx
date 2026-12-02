@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react'
+import React, { useMemo, useState } from 'react'
 import * as monaco from 'monaco-editor'
 import { configureMonacoYaml } from 'monaco-yaml'
 import metaSchema from 'meta-json-schema/schemas/meta-json-schema.json'
@@ -148,8 +148,8 @@ export const BaseEditor: React.FC<Props> = (props) => {
     [originalValue, value]
   )
   const modelLanguage = isLargeContent ? 'text' : language
-  const editorUriRef = useRef<monaco.Uri>(createEditorUri('model', modelLanguage))
-  const originalUriRef = useRef<monaco.Uri>(createEditorUri('original', modelLanguage))
+  const [editorUri] = useState(() => createEditorUri('model', language))
+  const [originalUri] = useState(() => createEditorUri('original', language))
 
   const options = useMemo<EditorOptions>(
     () => ({
@@ -218,8 +218,8 @@ export const BaseEditor: React.FC<Props> = (props) => {
         language={modelLanguage}
         originalValue={originalValue}
         value={value}
-        originalUri={originalUriRef.current}
-        uri={editorUriRef.current}
+        originalUri={originalUri}
+        uri={editorUri}
         theme={editorTheme}
         options={options}
         initialize={monacoInitialization}
@@ -232,7 +232,7 @@ export const BaseEditor: React.FC<Props> = (props) => {
     <MonacoEditor
       language={modelLanguage}
       value={value}
-      uri={editorUriRef.current}
+      uri={editorUri}
       theme={editorTheme}
       options={options}
       initialize={monacoInitialization}

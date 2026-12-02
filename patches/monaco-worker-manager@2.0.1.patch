@@ -1,5 +1,24 @@
+diff --git a/index.js b/index.js
+--- a/index.js
++++ b/index.js
+@@ -41,8 +41,13 @@ export function createWorkerManager(monaco, options) {
+             lastUsedTime = Date.now();
+             if (!worker) {
++                const createWorker = globalThis.MonacoEnvironment?.getWorker;
++                if (!createWorker) {
++                    throw new Error('MonacoEnvironment.getWorker is required');
++                }
+                 worker = monaco.editor.createWebWorker({
+-                    createData,
+-                    label,
+-                    moduleId,
++                    worker: Promise.resolve(createWorker(moduleId, label)).then((instance) => {
++                        instance.postMessage(createData);
++                        return instance;
++                    }),
+                 });
+             }
 diff --git a/worker.js b/worker.js
-index 8fe26e59cc2ddf7342c5d96b066a3a13a4b4a284..c3c3851328af1aa067d5d0dbd91aa1f46d2daebb 100644
 --- a/worker.js
 +++ b/worker.js
 @@ -1,4 +1,4 @@
@@ -8,3 +27,12 @@ index 8fe26e59cc2ddf7342c5d96b066a3a13a4b4a284..c3c3851328af1aa067d5d0dbd91aa1f4
  /**
   * Create a web worker proxy.
   *
+@@ -6,7 +6,5 @@ import { initialize as initializeWorker } from 'monaco-editor/esm/vs/editor/editor.worker.js';
+  * @param fn - The function that creates the web worker.
+  */
+ export function initialize(fn) {
+-    self.onmessage = () => {
+-        initializeWorker((ctx, createData) => Object.create(fn(ctx, createData)));
+-    };
++    initializeWorker((ctx, createData) => Object.create(fn(ctx, createData)));
+ }

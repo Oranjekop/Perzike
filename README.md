@@ -1,260 +1,87 @@
-# Sparkle
+# Perzike
 
 <h3 align="center">Another <a href="https://github.com/MetaCubeX/mihomo">Mihomo</a> GUI</h3>
 
 <p align="center">
-  <a href="https://github.com/xishang0128/sparkle/releases/latest"><img src="https://img.shields.io/github/v/release/xishang0128/sparkle?label=latest"></a>
-  <a href="https://github.com/xishang0128/sparkle/releases/tag/rolling"><img src="https://img.shields.io/badge/-rolling-orange"></a>
-  <a href="https://t.me/+y7rcYjEKIiI1NzZl"><img src="https://img.shields.io/badge/Telegram-Group-blue?logo=telegram"></a>
+  <a href="https://github.com/Oranjekop/Perzike/releases">
+    <img alt="GitHub release" src="https://img.shields.io/github/v/release/Oranjekop/Perzike?include_prereleases">
+  </a>
 </p>
 
 ## 特性
 
-- [x] 开箱即用，无需服务模式的 Tun
-- [x] 多种配色主题可选，UI 焕然一新
-- [x] 支持大部分 Mihomo 常用配置修改
-- [x] 内置稳定版和预览版 Mihomo 内核
-- [x] 通过 WebDAV 一键备份和恢复配置
-- [x] 强大的覆写功能，任意修订配置文件
-- [x] 深度集成 Sub-Store，轻松管理订阅
+- 内置稳定版和预览版 Mihomo 内核，支持规则代理、系统代理和 TUN。
+- 支持订阅管理、Sub-Store 和配置覆写。
+- 支持本地备份与 WebDAV 备份、恢复。
+- 支持连接查看和流量统计。
+
+## MCP 接入
+
+在「应用设置 → MCP 接入」中开启服务，设置端口并输入或生成密钥，然后保存。点「复制接入配置」即可将配置摘要交给本机 Agent。服务仅监听本机，客户端使用 Streamable HTTP 连接 `http://127.0.0.1:17890/mcp`，端口以设置页显示为准。请求头使用 `Authorization: Bearer <接入密钥>`。系统安全存储不可用时，重启后复制配置需重新输入已保存的密钥。
+
+- `get_status` 查看运行状态，`get_active_profile` 查看当前配置名称和 ID，`get_traffic_summary` 查看累计流量及活动连接数。
+- `list_proxy_groups` 查看代理组及当前选择，传入 `group` 可分页查看该组节点及最近延迟。`select_proxy` 接收 `group` 和节点 `node`，持有密钥的客户端可直接切换。
+- `diagnose_proxy` 汇总内核、节点测速和近期错误类别。`list_providers` 列出规则或代理提供者摘要，`get_traffic_trend` 查看小时、日或周的聚合趋势。趋势从启用新统计的版本开始积累。
+- `restore_auto_proxy` 解除自动代理组的手动固定。`list_profiles` 列出已有配置。`switch_profile` 需单独开启，按 ID 切换已有配置并重载内核。
+- `test_proxy_delay` 和 `test_group_delay` 需开启主动测速，使用 Perzike 的测速地址。组内测速每次最多五个候选节点。
+
+可以关闭接入或更换密钥以撤销旧客户端权限。
 
 ## 开发
 
-本项目为自用，绝大部分 pr 可能都不会合并，你可以自行 fork 修改。
-
-### 环境要求
-
-- **Node.js**: >= 20.0.0 (推荐使用 LTS 版本)
-- **pnpm**: >= 9.0.0 (必需)
-- **Git**: 最新版本
-
-### 技术架构
-
-Sparkle 基于 Electron + React + TypeScript 构建
-
-#### 前端技术栈
-
-- **React 19** - 用户界面框架
-- **TypeScript** - 类型安全的 JavaScript
-- **HeroUI (NextUI)** - UI 组件库
-- **Tailwind CSS** - 原子化 CSS 框架
-- **Monaco Editor** - 代码编辑器
-
-#### 后端技术栈
-
-- **Electron** - 应用主进程
-- **Mihomo Core** - 代理内核
-- **sysproxy-go** - 系统代理集成
-
-### 快速开始
-
-1. **克隆项目**
+开发环境推荐 Node.js 22.13 或更新的 22.x 版本。pnpm 版本以 `package.json` 中的 `packageManager` 为准，当前为 10.15.0。
 
 ```bash
-git clone https://github.com/xishang0128/sparkle.git
-cd sparkle
-```
-
-2. **安装依赖**
-
-```bash
+git clone https://github.com/Oranjekop/Perzike.git
+cd Perzike
 pnpm install
-```
-
-3. **处理 Electron 安装问题**（如果遇到 pnpm dev 等命令无法成功运行）
-
-```bash
-# 如果 Electron 没有正确安装，执行以下命令
-cd node_modules/electron
-node install.js
-cd ../..
-```
-
-4. **启动开发服务器**
-
-```bash
 pnpm dev
 ```
 
-### 注意事项
+开发构建需要 Go 1.26 或更新版本。`pnpm install` 会下载当前平台所需的内核和辅助资源，并从 `native/perzike-service` 编译系统服务。若启动时提示 Electron 未正确安装，可在项目根目录执行 `node node_modules/electron/install.js`。
 
-windows 开发时可能会出现页面白屏，关闭 tun（虚拟网卡）即可
+| 命令                  | 用途                                                          |
+| --------------------- | ------------------------------------------------------------- |
+| `pnpm typecheck`      | 检查主进程和渲染进程的 TypeScript 类型                        |
+| `pnpm test:uninstall` | 运行卸载回归测试，需要 Bash，Windows 额外检查 PowerShell 分支 |
+| `pnpm lint`           | 检查并自动修复 ESLint 问题                                    |
+| `pnpm format`         | 使用 Prettier 格式化代码                                      |
+| `pnpm prepare`        | 重新准备内核和辅助资源                                        |
 
-### 项目结构
+## 构建
 
-```
-sparkle/
-├── src/
-│   ├── main/               # Electron 主进程
-│   │   ├── core/           # 内核管理
-│   │   ├── config/         # 配置管理
-│   │   ├── resolve/        # 解析器
-│   │   ├── sys/            # 系统集成
-│   │   └── utils/          # 工具函数
-│   ├── renderer/           # Electron 渲染进程（前端界面）
-│   │   ├── src/
-│   │   │   ├── assets/     # 静态资源
-│   │   │   ├── components/ # React 组件
-│   │   │   ├── pages/      # 页面组件
-│   │   │   ├── hooks/      # 自定义 hooks
-│   │   │   ├── routes/     # 路由配置
-│   │   │   └── utils/      # 前端工具
-│   │   └── index.html      # 渲染进程入口 HTML
-│   ├── preload/            # Electron 预加载脚本（进程间通信桥梁）
-│   │   ├── index.ts        # 预加载脚本主文件
-│   │   └── index.d.ts      # 预加载脚本类型定义
-│   └── shared/             # 共享资源
-│       └── types           # 全局类型定义
-├── resources/              # 应用资源文件
-├── build/                  # 构建配置
-├── extra/                  # 额外资源
-├── dist/                   # 构建输出目录
-├── electron-builder.yml    # 打包配置
-├── package.json            # 项目配置
-└── README.md               # 项目说明
-```
+在目标平台上运行对应命令，产物生成到 `dist/`。可在命令末尾指定 `--x64` 或 `--arm64`，并按需指定单一打包目标。
 
-### 可用脚本
+| 平台    | 命令示例                     | 发布产物                       |
+| ------- | ---------------------------- | ------------------------------ |
+| Windows | `pnpm build:win nsis --x64`  | `.exe` 安装包    |
+| macOS   | `pnpm build:mac pkg --arm64` | `.pkg` 安装包                  |
+| Linux   | `pnpm build:linux deb --x64` | `.deb`、`.rpm`、`.pkg.tar.zst` |
 
-#### 开发命令
+仓库的 GitHub Actions 在推送版本标签后构建并发布文件。Linux LoongArch 使用 CI 中的专用 Electron 和打包配置。
 
-- `pnpm dev` - 启动开发服务器（前端热重载，后端需要手动重启）
-- `pnpm typecheck` - TypeScript 类型检查
-- `pnpm typecheck:node` - 主进程类型检查
-- `pnpm typecheck:web` - 渲染进程类型检查
-- `pnpm lint` - 运行代码检查
-- `pnpm format` - 格式化代码
+正式版与测试版均提供 Windows x64/ARM64 NSIS 安装包、macOS Intel/Apple 芯片通用 PKG 和 Linux 离线安装器。Linux 下载后运行 `sh perzike-linux-<版本>-offline.sh`，安装器会按系统架构调用 APT、DNF、Zypper 或 Pacman。发布页也提供各架构的原生包。系统依赖由包管理器处理，可能需要联网。
 
-#### 构建命令
+从 1.26.x 迁移到 v1.0.0 时，请从发布页下载安装包并手动安装。旧客户端会将 1.0.0 判为较早版本。
 
-- `pnpm build:win` - 构建 Windows 版本
-- `pnpm build:mac` - 构建 macOS 版本
-- `pnpm build:linux` - 构建 Linux 版本
+## 卸载
 
-#### 其他命令
-
-- `pnpm prepare` - 准备构建环境
-- `pnpm postinstall` - 安装 Electron 依赖
-
-### 构建发布
-
-#### 环境准备
-
-根据目标平台准备相应的构建环境：
-
-**Windows 构建：**
+- **Windows 安装版**：从系统“已安装的应用”卸载，会先停止并删除系统服务。个人安装也可能需要管理员授权；取消授权或服务清理失败时会中止卸载。升级只停止服务，不删除服务注册。
+- **Linux**：通过 apt/dpkg、rpm/dnf、pacman 或 AUR 卸载时，会清理服务注册、开机启动项、服务 socket 和 `/run/perzike` 下的服务运行副本。升级保留服务注册。
+- **macOS**：在应用设置中点击「卸载…」，确认并按系统提示授权。应用会清理系统服务和登录启动项，然后移到废纸篓。订阅与配置会保留。若应用打不开，可先退出 Perzike，再运行随安装包发布的 `perzike-macos-<版本>-<架构>-uninstall.command`，也可在终端执行：
 
 ```bash
-pnpm build:win
+sudo /bin/sh "/Applications/Perzike.app/Contents/Resources/perzike-uninstall.command"
 ```
 
-**macOS 构建：**
+macOS 卸载脚本会清理当前服务和旧版 helper，核验应用标识后删除 `Perzike.app`，保留用户配置。安装在其他位置时，可把应用的绝对路径作为独立脚本的第一个参数。直接将应用拖入废纸篓不会触发服务卸载；如果已删除应用，可运行随包发布的独立脚本清理残留服务。
 
-```bash
-pnpm build:mac
-```
+旧 Windows 便携版用户可先备份配置。如果装过系统服务，请在旧应用中卸载服务，再安装新版并恢复配置。
 
-**Linux 构建：**
+## 开源许可与上游
 
-```bash
-pnpm build:linux
-```
+Perzike 基于 [xishang0128/sparkle](https://github.com/xishang0128/sparkle) 修改并继续开发。Sparkle 派生自 [Clash Party（原 Mihomo Party）](https://github.com/mihomo-party-org/clash-party)。感谢原作者与贡献者。Perzike 按 GNU 通用公共许可证第 3 版发布，完整条款见 [LICENSE](LICENSE)。上游原有版权和许可声明应保留，Perzike 的修改及日期见 [提交记录](https://github.com/Oranjekop/Perzike/commits/master/)。
 
-**Linux 系统内核构建：**
+系统服务源码从 [perzike-service](https://github.com/Oranjekop/perzike-service/tree/49f4ed6a96a4a91da3ba50bc0f49fb6d89fc28a2) 导入，许可证见 [native/perzike-service/LICENSE](native/perzike-service/LICENSE)。
 
-```bash
-export SPARKLE_SYSTEM_CORE=1
-# 可选：默认值为 /usr/bin/sparkle-service
-export SPARKLE_SYSTEM_SERVICE=/usr/bin/sparkle-service
-pnpm install
-pnpm build:linux
-```
-
-`SPARKLE_SYSTEM_CORE=1` 默认使用 `/usr/bin/mihomo`，也可指定绝对路径；服务默认使用 `/usr/bin/sparkle-service`。
-
-此模式不下载或打包外部资源，也不引用项目的 pre/postinstall（electron-builder 默认脚本除外）。资源由发行版拆分包提供；服务仅保留连接和初始化，生命周期交由 init 系统管理。
-
-**指定架构：**
-
-```bash
-pnpm build:win --x64/--arm64
-pnpm build:mac --arm64/--x64
-pnpm build:linux --x64/--arm64
-```
-
-**指定产物类型：**
-
-```bash
-pnpm build:win 7z/nsis
-pnpm build:linux deb/rpm/pacman
-pnpm build:mac pkg/dmg
-```
-
-**指定架构和产物类型：**
-
-```bash
-pnpm build:win 7z --x64
-pnpm build:mac pkg --arm64
-pnpm build:linux deb --x64
-```
-
-#### 构建产物
-
-- **Windows**: `.exe` 安装包和 `.7z` 便携版
-- **macOS**: `.pkg` 安装包
-- **Linux**: `.deb`、`.rpm`、`.pkg.tar.zst(pacman)` 等格式
-
-### 常见问题
-
-#### 包管理器要求
-
-本项目使用 pnpm 作为包管理器。
-
-确保使用 pnpm 9.0.0 或更高版本：
-
-```bash
-pnpm --version
-```
-
-#### Node.js 版本要求
-
-确保使用 Node.js 20.0.0 或更高版本：
-
-```bash
-node --version
-```
-
-#### 开发环境问题
-
-- 确保 Node.js 版本 >= 20.0.0
-- 使用 pnpm 进行依赖管理
-
-### 贡献指南
-
-1. Fork 本仓库
-2. 创建功能分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送分支 (`git push origin feature/AmazingFeature`)
-5. 创建 Pull Request
-
-### 开发注意事项
-
-- 请确保代码通过 ESLint 检查
-- 提交前运行 `pnpm format` 格式化代码
-- 遵循现有的代码风格和命名规范
-- 添加新功能时请更新相关文档
-- 主进程代码修改后需要重启开发服务器
-- 渲染进程代码支持热重载
-- 所有命令都使用 pnpm 执行
-- 修改类型定义后需要重启 TypeScript 服务
-- 预加载脚本修改后需要重启应用
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=xishang0128/sparkle&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=xishang0128/sparkle&type=date&theme=dark&legend=top-left&sealed_token=8SxlRPbsElPsEs9Q_QZ1jaPSZ9Q5E8UAgzHopZ03eHbfFl-j7100-bjDDbbBm8YN5oxxkqEZ_9Mhx7Xc1wnzSyI9pduKkTQReWJaOyZnN3Q38CBRuQlYnDo4kkx7ExoYdyzZgiZo9_IAMeuRLxPozFwu-clyQSZ9oSxBvD8Ldxe8TzMJeY7x-onoQY7Y" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=xishang0128/sparkle&type=date&legend=top-left&sealed_token=8SxlRPbsElPsEs9Q_QZ1jaPSZ9Q5E8UAgzHopZ03eHbfFl-j7100-bjDDbbBm8YN5oxxkqEZ_9Mhx7Xc1wnzSyI9pduKkTQReWJaOyZnN3Q38CBRuQlYnDo4kkx7ExoYdyzZgiZo9_IAMeuRLxPozFwu-clyQSZ9oSxBvD8Ldxe8TzMJeY7x-onoQY7Y" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=xishang0128/sparkle&type=date&legend=top-left&sealed_token=8SxlRPbsElPsEs9Q_QZ1jaPSZ9Q5E8UAgzHopZ03eHbfFl-j7100-bjDDbbBm8YN5oxxkqEZ_9Mhx7Xc1wnzSyI9pduKkTQReWJaOyZnN3Q38CBRuQlYnDo4kkx7ExoYdyzZgiZo9_IAMeuRLxPozFwu-clyQSZ9oSxBvD8Ldxe8TzMJeY7x-onoQY7Y" />
- </picture>
-</a>
+v1.0.0 以前已发布版本的项目源码及对应标签保存在[旧版源码归档](https://github.com/Oranjekop/Perzike-source-archive/tags)。

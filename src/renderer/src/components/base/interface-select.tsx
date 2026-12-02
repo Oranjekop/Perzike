@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Select, SelectItem } from '@heroui/react'
+import { Select, SelectItem } from '@renderer/components/ui'
 import { getInterfaces } from '@renderer/utils/ipc'
 
 const InterfaceSelect: React.FC<{
@@ -18,7 +18,6 @@ const InterfaceSelect: React.FC<{
 
   return (
     <Select
-      aria-label="网络接口"
       size="sm"
       className="w-75"
       selectedKeys={new Set([value])}

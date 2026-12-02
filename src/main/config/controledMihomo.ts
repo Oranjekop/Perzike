@@ -5,6 +5,7 @@ import { generateProfile } from '../core/factory'
 import { getAppConfig } from './app'
 import { defaultControledMihomoConfig } from '../utils/template'
 import { deepMerge } from '../utils/merge'
+import { testServiceConnection } from '../service/manager'
 
 let controledMihomoConfig: Partial<MihomoConfig> // mihomo.yaml
 
@@ -28,6 +29,11 @@ export async function getControledMihomoConfig(force = false): Promise<Partial<M
 
 export async function patchControledMihomoConfig(patch: Partial<MihomoConfig>): Promise<void> {
   await getControledMihomoConfig()
+  if (patch.tun?.enable && !controledMihomoConfig.tun?.enable) {
+    if (!(await testServiceConnection())) {
+      throw new Error('请先在内核设置中安装并启动系统服务，再启用虚拟网卡')
+    }
+  }
   const { controlDns = true, controlSniff = true } = await getAppConfig()
   if (!controlDns) {
     delete controledMihomoConfig.dns

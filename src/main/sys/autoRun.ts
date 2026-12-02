@@ -1,4 +1,5 @@
-import { exePath, homeDir, taskDir } from '../utils/dirs'
+import { exePath, homeDir } from '../utils/dirs'
+import { app } from 'electron'
 import { execWithElevation } from '../utils/elevation'
 import { mkdir, readFile, rm, writeFile } from 'fs/promises'
 import { execFile } from 'child_process'
@@ -6,67 +7,50 @@ import { existsSync } from 'fs'
 import { promisify } from 'util'
 import path from 'path'
 
-const appName = 'sparkle'
+const appName = 'perzike'
 
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+const execFilePromise = promisify(execFile)
+const windowsLoginItem = { path: process.execPath, args: [] }
+
+async function hasLegacyAutoRun(): Promise<boolean> {
+  try {
+    const { stdout } = await execFilePromise('schtasks.exe', ['/query', '/tn', appName, '/xml'], {
+      windowsHide: true
+    })
+    return /<Command>[^<]*[\\/]perzike-run\.exe(?:&quot;|")?\s*<\/Command>/i.test(
+      stdout.replace(/\0/g, '')
+    )
+  } catch {
+    return false
+  }
 }
 
-const taskXml = `<?xml version="1.0" encoding="UTF-16"?>
-<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <Triggers>
-    <LogonTrigger>
-      <Enabled>true</Enabled>
-      <Delay>PT3S</Delay>
-    </LogonTrigger>
-  </Triggers>
-  <Principals>
-    <Principal id="Author">
-      <LogonType>InteractiveToken</LogonType>
-      <RunLevel>HighestAvailable</RunLevel>
-    </Principal>
-  </Principals>
-  <Settings>
-    <MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy>
-    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
-    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
-    <AllowHardTerminate>false</AllowHardTerminate>
-    <StartWhenAvailable>false</StartWhenAvailable>
-    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
-    <IdleSettings>
-      <StopOnIdleEnd>false</StopOnIdleEnd>
-      <RestartOnIdle>false</RestartOnIdle>
-    </IdleSettings>
-    <AllowStartOnDemand>true</AllowStartOnDemand>
-    <Enabled>true</Enabled>
-    <Hidden>false</Hidden>
-    <RunOnlyIfIdle>false</RunOnlyIfIdle>
-    <WakeToRun>false</WakeToRun>
-    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
-    <Priority>3</Priority>
-  </Settings>
-  <Actions Context="Author">
-    <Exec>
-      <Command>"${escapeXml(path.join(taskDir(), `sparkle-run.exe`))}"</Command>
-      <Arguments>"${escapeXml(exePath())}"</Arguments>
-    </Exec>
-  </Actions>
-</Task>
-`
+function setWindowsAutoRun(openAtLogin: boolean): void {
+  app.setLoginItemSettings({
+    ...windowsLoginItem,
+    name: 'Perzike',
+    openAtLogin,
+    enabled: openAtLogin
+  })
+  if (app.getLoginItemSettings(windowsLoginItem).openAtLogin !== openAtLogin) {
+    throw new Error('无法更新当前用户的登录启动设置')
+  }
+}
+
+export async function migrateWindowsAutoRun(): Promise<void> {
+  if (process.platform !== 'win32' || !(await hasLegacyAutoRun())) return
+  try {
+    setWindowsAutoRun(true)
+    await execFilePromise('schtasks.exe', ['/delete', '/tn', appName, '/f'], { windowsHide: true })
+  } catch (error) {
+    // A protected legacy task can be removed explicitly from Settings.
+    console.warn('Windows login startup migration:', error)
+  }
+}
 
 export async function checkAutoRun(): Promise<boolean> {
   if (process.platform === 'win32') {
-    const execFilePromise = promisify(execFile)
-    try {
-      const { stdout } = await execFilePromise('schtasks.exe', ['/query', '/tn', `${appName}`])
-      return stdout.includes(appName)
-    } catch (e) {
-      return false
-    }
+    return app.getLoginItemSettings(windowsLoginItem).openAtLogin || (await hasLegacyAutoRun())
   }
 
   if (process.platform === 'darwin') {
@@ -86,16 +70,7 @@ export async function checkAutoRun(): Promise<boolean> {
 
 export async function enableAutoRun(): Promise<void> {
   if (process.platform === 'win32') {
-    const taskFilePath = path.join(taskDir(), `${appName}.xml`)
-    await writeFile(taskFilePath, Buffer.from(`\ufeff${taskXml}`, 'utf-16le'))
-    await execWithElevation('schtasks.exe', [
-      '/create',
-      '/tn',
-      `${appName}`,
-      '/xml',
-      `${taskFilePath}`,
-      '/f'
-    ])
+    setWindowsAutoRun(true)
   }
   if (process.platform === 'darwin') {
     const execFilePromise = promisify(execFile)
@@ -107,13 +82,13 @@ export async function enableAutoRun(): Promise<void> {
   if (process.platform === 'linux') {
     let desktop = `
 [Desktop Entry]
-Name=sparkle
+Name=perzike
 Exec=${exePath()} %U
 Terminal=false
 Type=Application
-Icon=sparkle
-StartupWMClass=sparkle
-Comment=Sparkle
+Icon=perzike
+StartupWMClass=perzike
+Comment=Perzike
 Categories=Utility;
 `
 
@@ -131,7 +106,10 @@ Categories=Utility;
 
 export async function disableAutoRun(): Promise<void> {
   if (process.platform === 'win32') {
-    await execWithElevation('schtasks.exe', ['/delete', '/tn', `${appName}`, '/f'])
+    if (await hasLegacyAutoRun()) {
+      await execWithElevation('schtasks.exe', ['/delete', '/tn', appName, '/f'])
+    }
+    setWindowsAutoRun(false)
   }
   if (process.platform === 'darwin') {
     const execFilePromise = promisify(execFile)
@@ -142,6 +120,6 @@ export async function disableAutoRun(): Promise<void> {
   }
   if (process.platform === 'linux') {
     const desktopFilePath = path.join(homeDir, '.config', 'autostart', `${appName}.desktop`)
-    await rm(desktopFilePath)
+    await rm(desktopFilePath, { force: true })
   }
 }

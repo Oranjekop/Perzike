@@ -1,4 +1,5 @@
-import { Tabs, Tab } from '@heroui/react'
+/* eslint-disable react/prop-types */
+import { Tabs, Tab } from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import { useControledMihomoConfig } from '@renderer/hooks/use-controled-mihomo-config'
 import { useGroups } from '@renderer/hooks/use-groups'
@@ -9,7 +10,8 @@ interface Props {
   iconOnly?: boolean
 }
 
-const OutboundModeSwitcher: React.FC<Props> = ({ iconOnly }: Props) => {
+const OutboundModeSwitcher: React.FC<Props> = (props) => {
+  const { iconOnly } = props
   const { controledMihomoConfig, patchControledMihomoConfig } = useControledMihomoConfig()
   const { mutate: mutateGroups } = useGroups()
   const { appConfig } = useAppConfig()
@@ -29,6 +31,8 @@ const OutboundModeSwitcher: React.FC<Props> = ({ iconOnly }: Props) => {
   if (iconOnly) {
     return (
       <Tabs
+        aria-label="代理模式"
+        className="app-sidebar-compact-modes"
         color="primary"
         selectedKey={mode}
         classNames={{
@@ -36,9 +40,24 @@ const OutboundModeSwitcher: React.FC<Props> = ({ iconOnly }: Props) => {
         }}
         onSelectionChange={(key: Key) => onChangeMode(key as OutboundMode)}
       >
-        <Tab className={`${mode === 'rule' ? 'font-bold' : ''}`} key="rule" title="R" />
-        <Tab className={`${mode === 'global' ? 'font-bold' : ''}`} key="global" title="G" />
-        <Tab className={`${mode === 'direct' ? 'font-bold' : ''}`} key="direct" title="D" />
+        {[
+          { key: 'rule', letter: 'R', label: '规则' },
+          { key: 'global', letter: 'G', label: '全局' },
+          { key: 'direct', letter: 'D', label: '直连' }
+        ].map((item) => (
+          <Tab
+            className={mode === item.key ? 'font-bold' : ''}
+            key={item.key}
+            title={
+              <span className="flex items-center gap-2">
+                <span>{item.letter}</span>
+                <span className="app-sidebar-nav-label">{item.label}</span>
+              </span>
+            }
+            aria-label={item.label}
+            textValue={item.label}
+          />
+        ))}
       </Tabs>
     )
   }

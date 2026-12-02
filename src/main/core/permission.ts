@@ -2,7 +2,6 @@ import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { mihomoCorePath } from '../utils/dirs'
 import { checkCorePermissionPathSync, hasSetuidPermission } from './permission-check'
-import { createElevateTask } from '../sys/misc'
 
 type CoreName = 'mihomo' | 'mihomo-alpha'
 
@@ -29,15 +28,7 @@ function isUserCancelledError(error: unknown): boolean {
 
 export async function manualGrantCorePermition(cores?: CoreName[]): Promise<void> {
   if (process.platform === 'win32') {
-    try {
-      await createElevateTask()
-    } catch (error) {
-      if (isUserCancelledError(error)) {
-        throw new UserCancelledError()
-      }
-      throw error
-    }
-    return
+    throw new Error('请在内核设置中管理系统服务')
   }
 
   const execFilePromise = promisify(execFile)

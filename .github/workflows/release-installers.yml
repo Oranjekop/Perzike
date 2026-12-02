@@ -1,0 +1,191 @@
+name: Build release installers
+
+on:
+  workflow_call:
+    inputs:
+      tag_name:
+        required: true
+        type: string
+      package_version:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: universal
+
+          - os: ubuntu-latest
+            arch: x64
+            format: deb
+          - os: ubuntu-latest
+            arch: x64
+            format: rpm
+          - os: ubuntu-latest
+            arch: x64
+            format: pacman
+          - os: ubuntu-latest
+            arch: arm64
+            format: deb
+          - os: ubuntu-latest
+            arch: arm64
+            format: rpm
+          - os: ubuntu-latest
+            arch: arm64
+            format: pacman
+          - os: ubuntu-latest
+            arch: loong64
+            format: deb
+          - os: ubuntu-latest
+            arch: loong64
+            format: rpm
+          - os: ubuntu-latest
+            arch: loong64
+            format: pacman
+
+          - os: macos-latest
+            arch: universal
+
+    name: Build ${{ matrix.os }}-${{ matrix.arch }}${{ matrix.format && '-' || '' }}${{ matrix.format || '' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: '0'
+          fetch-tags: 'true'
+
+      - name: Setup pnpm
+        run: npm install -g pnpm@10.15.0
+
+      - name: Update Version
+        shell: bash
+        env:
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: jq --arg version "$PACKAGE_VERSION" '.version = $version' package.json > tmp.json && mv tmp.json package.json
+
+      - name: Keep product name lowercase on Linux
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sed -i "s/productName: Perzike/productName: perzike/" electron-builder.yml
+
+      - name: Install Build Tools
+        if: matrix.os == 'ubuntu-latest' && matrix.format == 'pacman'
+        run: |
+          sudo apt-get update && sudo apt-get install -y libarchive-tools fakeroot
+
+      - name: Adaptation to the loongarch64 architecture
+        env:
+          npm_config_arch: ${{ matrix.arch }}
+          npm_config_target_arch: ${{ matrix.arch }}
+        if: matrix.os == 'ubuntu-latest' && matrix.arch == 'loong64'
+        shell: bash
+        run: |
+          export ELECTRON_MIRROR="https://github.com/darkyzhou/electron-loong64/releases/download/"
+          export electron_use_remote_checksums=1
+          SKIP_PREPARE=1 pnpm install electron@39.2.7 -D
+          SKIP_PREPARE=1 pnpm remove electron-builder
+          SKIP_PREPARE=1 pnpm install @loongdotjs/electron-builder@26.8.2-loong1 -D
+
+      - name: Set up Go for the system service
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: native/perzike-service/go.mod
+          cache-dependency-path: native/perzike-service/go.sum
+
+      - name: Install Dependencies and Prepare Linux
+        if: runner.os == 'Linux'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          npm_config_arch: ${{ matrix.arch }}
+          npm_config_target_arch: ${{ matrix.arch }}
+        shell: bash
+        run: |
+          SKIP_PREPARE=1 pnpm install
+          pnpm prepare --${{ matrix.arch }}
+
+      - name: Build Linux
+        if: runner.os == 'Linux'
+        env:
+          npm_config_arch: ${{ matrix.arch }}
+          npm_config_target_arch: ${{ matrix.arch }}
+        shell: bash
+        run: |
+          if [[ "${{ matrix.arch }}" == "loong64" ]]; then
+            export ELECTRON_MIRROR="https://github.com/darkyzhou/electron-loong64/releases/download/"
+            export electron_use_remote_checksums=1
+          fi
+          pnpm build:linux ${{ matrix.format }} --${{ matrix.arch }}
+
+      - name: Build Universal Desktop Installer
+        if: runner.os != 'Linux'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SKIP_MONITOR_PREPARE: '1'
+        shell: bash
+        run: |
+          SKIP_PREPARE=1 pnpm install
+          PERZIKE_BUNDLE_FIRST_ARCH=1 pnpm prepare --x64
+          node scripts/bundle-desktop.mjs stage-x64
+          PERZIKE_BUNDLE_SECOND_ARCH=1 pnpm prepare --arm64
+          node scripts/bundle-desktop.mjs
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            pnpm build:win nsis --x64 --arm64 --config .bundle-builder.json
+            test -s "dist/perzike-windows-${{ inputs.package_version }}-setup.exe"
+          else
+            pnpm build:mac --universal --config .bundle-builder.json
+            test -s "dist/perzike-macos-${{ inputs.package_version }}-universal.pkg"
+            contents=dist/mac-universal/Perzike.app/Contents
+            for file in MacOS/Perzike Resources/sidecar/mihomo Resources/sidecar/mihomo-alpha Resources/files/perzike-service; do
+              lipo "$contents/$file" -verify_arch x86_64 arm64
+            done
+          fi
+
+      - name: Upload Release Assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ inputs.tag_name }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          ASSETS=()
+
+          for asset in dist/perzike*; do
+            if [[ -f "$asset" && "$asset" != *.blockmap && "$asset" != "dist/perzike.app.plist" ]]; then
+              ASSETS+=("$asset")
+            fi
+          done
+
+          if (( ${#ASSETS[@]} == 0 )); then
+            echo "No release assets found"
+            exit 1
+          fi
+
+          gh release upload "$TAG_NAME" "${ASSETS[@]}" --clobber
+
+  linux_bundle:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle and Upload Linux Offline Installer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ inputs.tag_name }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+        shell: bash
+        run: |
+          packages="$RUNNER_TEMP/linux-packages"
+          gh release download "$TAG_NAME" --dir "$packages" \
+            --pattern '*.deb' --pattern '*.rpm' --pattern '*.pkg.tar.zst'
+          output="$RUNNER_TEMP/perzike-linux-$PACKAGE_VERSION-offline.sh"
+          bash scripts/bundle-linux.sh "$PACKAGE_VERSION" "$packages" "$output"
+          gh release upload "$TAG_NAME" "$output" --clobber
