@@ -9,6 +9,7 @@ on:
       - master
     paths-ignore:
       - 'README*.md'
+      - 'images/**'
       - 'CHANGELOG.md'
       - 'CONTRIBUTING.md'
       - 'CODE_OF_CONDUCT.md'
