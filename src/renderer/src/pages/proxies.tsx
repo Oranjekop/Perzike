@@ -581,7 +581,7 @@ const Proxies: React.FC = () => {
 
   const cardContent = useMemo(
     () => (
-      <div ref={cardListRef} className="proxy-group-card-list grid gap-2 p-2">
+      <div ref={cardListRef} className="proxy-group-card-list grid gap-2.5 p-2">
         {visibleGroups.map((group, groupIndex) => {
           const groupSearchValue = searchValueMap.get(group.name) ?? ''
           const isGroupDelaying = delaying.get(group.name) ?? false
@@ -591,27 +591,27 @@ const Proxies: React.FC = () => {
             <Card
               key={group.name}
               data-group-index={groupIndex}
-              className="border border-default-200/50 bg-content1"
-              shadow="sm"
+              className="proxy-group-panel"
+              shadow="none"
             >
-              <CardBody className="px-2 py-2">
-                <div className="flex min-h-12 items-center justify-between gap-3">
+              <CardBody className="px-3 py-2.5">
+                <div className="flex min-h-10 items-center justify-between gap-2 pb-1.5">
                   <div className="flex min-w-0 items-center">
                     {group.icon ? (
                       <img
                         alt=""
                         draggable={false}
-                        className="mr-2 h-7 w-7 min-w-7 rounded-small object-contain"
+                        className="mr-2.5 h-6 w-6 shrink-0 rounded-small object-contain"
                         src={getGroupIconSrc(group.icon)}
                       />
                     ) : null}
                     <div
                       className={`flex min-w-0 flex-col ${groupDisplayLayout === 'double' ? '' : 'justify-center'}`}
                     >
-                      <div
-                        className={`overflow-hidden text-ellipsis whitespace-nowrap leading-tight ${groupDisplayLayout === 'double' ? 'text-md' : 'text-lg'}`}
-                      >
-                        <span className="flag-emoji inline-block">{group.name}</span>
+                      <div className="truncate text-base leading-snug">
+                        <span className="flag-emoji font-semibold" title={group.name}>
+                          {group.name}
+                        </span>
                         {groupDisplayLayout === 'single' && (
                           <>
                             <span
@@ -620,7 +620,7 @@ const Proxies: React.FC = () => {
                             >
                               {getGroupTypeName(group.type)}
                             </span>
-                            <span className="flag-emoji ml-2 text-sm text-foreground-500">
+                            <span className="flag-emoji ml-2 border-s border-divider ps-2 text-sm text-foreground-500">
                               {group.now}
                             </span>
                           </>
@@ -664,7 +664,6 @@ const Proxies: React.FC = () => {
                     </Button>
                   </div>
                 </div>
-                <div className="my-1.5 h-px bg-divider" />
                 {proxies.length > 0 ? (
                   <div
                     style={

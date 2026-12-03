@@ -55,6 +55,9 @@ const ProxyItem: React.FC<Props> = (props) => {
       onPress={() => onSelect(group.name, proxy.name)}
       isPressable
       fullWidth
+      data-proxy-node=""
+      data-selected={selected}
+      data-fixed={Boolean(fixed)}
       shadow="sm"
       className={`${fixed ? 'bg-secondary/25' : selected ? 'bg-primary text-primary-foreground dark:bg-primary/80' : 'proxy-node-card bg-white dark:bg-content1'} h-full border border-default-200/35 transition-colors`}
       radius="sm"

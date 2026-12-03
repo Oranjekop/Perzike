@@ -660,6 +660,39 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   border-color: var(--app-card-hover-border-color) !important;
 }
 
+.proxy-group-card-list .proxy-group-panel {
+  background: var(--app-card-surface);
+}
+
+.proxy-group-card-list .ui-card[data-proxy-node] {
+  border: 0;
+  border-radius: 8px;
+  background: var(--app-input-surface) !important;
+  color: var(--foreground);
+  box-shadow: none !important;
+}
+
+.proxy-group-card-list .ui-card[data-proxy-node]:hover {
+  background: var(--app-input-hover-surface) !important;
+}
+
+.proxy-group-card-list .ui-card[data-proxy-node][data-fixed='true'] {
+  background: var(--app-control-selected-surface) !important;
+}
+
+.proxy-group-card-list .ui-card[data-proxy-node][data-selected='true'] {
+  background: hsl(var(--heroui-primary)) !important;
+  color: hsl(var(--heroui-primary-foreground));
+}
+
+.proxy-group-card-list .ui-card[data-proxy-node][data-selected='true'] .flag-emoji {
+  font-weight: 600;
+}
+
+.proxy-group-card-list .ui-card[data-proxy-node] button {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Full-width compact variant for cards configured as a single sidebar row. */
 .app-sidebar-grid > .single-row {
   grid-column: span 2 / span 2;
