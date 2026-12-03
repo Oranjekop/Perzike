@@ -362,6 +362,10 @@ const releaseHighlights = {
     '优化代理组卡片模式，节点使用纯色底面，去除边框和阴影',
     '修复亚克力模式覆盖节点底色的问题，提高深色主题下未选中节点与组背景的对比度',
     '完善 README 中的 MCP 接入、工具说明和权限设置'
+  ],
+  '1.0.7': [
+    '深色主题统一使用白色选中底色，覆盖主按钮、侧栏卡片、代理节点和切换控件',
+    '更新 README 的深色界面截图'
   ]
 }
 const releaseBullets = releaseHighlights[version] ?? bullets

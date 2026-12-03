@@ -223,6 +223,10 @@
   .ui-list-item[data-selected='true'] {
     background: var(--app-control-selected-surface, hsl(var(--heroui-primary) / 0.14));
   }
+  .dark .ui-list-item[data-selected='true'] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
   .ui-menu-divider {
     position: relative;
   }

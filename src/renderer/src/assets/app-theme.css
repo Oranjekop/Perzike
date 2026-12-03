@@ -117,7 +117,7 @@
   --heroui-primary-800: 0 0% 96%;
   --heroui-primary-900: 0 0% 99%;
   --heroui-primary-foreground: 0 0% 8%;
-  --heroui-primary: var(--heroui-primary-500);
+  --heroui-primary: 0 0% 100%;
   --heroui-secondary-50: 0 0% 14%;
   --heroui-secondary-100: 0 0% 21%;
   --heroui-secondary-200: 0 0% 30%;
