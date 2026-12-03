@@ -178,7 +178,7 @@ const Sysproxy: React.FC = () => {
                 }
               }}
             >
-              下载 UWP 工具
+              打开 UWP 工具
             </Button>
           </SettingItem>
         )}

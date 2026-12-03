@@ -142,6 +142,7 @@ jobs:
             test -s "dist/perzike-windows-${{ inputs.package_version }}-setup.exe"
             for unpacked in dist/win-unpacked dist/win-arm64-unpacked; do
               test -s "$unpacked/resources/sidecar/mihomo.exe"
+              test -s "$unpacked/resources/files/enableLoopback.exe"
               test ! -e "$unpacked/resources/sidecar/mihomo-alpha.exe"
             done
           else

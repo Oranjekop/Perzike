@@ -187,7 +187,9 @@ const miscDiff = git([
   '--',
   'src/main/sys/misc.ts'
 ])
-if (/^\+.*startProcessWithElevation\(uwpToolPath,.*windowStyle: 'Normal'/m.test(miscDiff)) {
+if (/^\+.*resourcesFilesDir\(\), 'enableLoopback\.exe'/m.test(miscDiff)) {
+  bullets.push('Windows 安装包恢复内置 UWP 工具，可从系统代理设置直接打开')
+} else if (/^\+.*startProcessWithElevation\(uwpToolPath,.*windowStyle: 'Normal'/m.test(miscDiff)) {
   bullets.push('修复 Windows 上 UWP 工具启动后窗口未显示的问题')
 }
 

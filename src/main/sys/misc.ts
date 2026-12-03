@@ -8,9 +8,10 @@ import {
   exePath,
   mihomoCorePath,
   overridePath,
-  profilePath
+  profilePath,
+  resourcesFilesDir
 } from '../utils/dirs'
-import { execWithElevation } from '../utils/elevation'
+import { execWithElevation, startProcessWithElevation } from '../utils/elevation'
 
 export function getFilePath(ext: string[]): string[] | undefined {
   return dialog.showOpenDialogSync({
@@ -35,7 +36,8 @@ export function openFile(type: 'profile' | 'override', id: string, ext?: 'yaml' 
 
 export async function openUWPTool(): Promise<void> {
   if (process.platform !== 'win32') return
-  await shell.openExternal('https://github.com/Kuingsmile/uwp-tool/releases/latest')
+  const uwpToolPath = path.join(resourcesFilesDir(), 'enableLoopback.exe')
+  await startProcessWithElevation(uwpToolPath, [], { windowStyle: 'Normal' })
 }
 
 export async function setupFirewall(): Promise<void> {

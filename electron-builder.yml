@@ -43,6 +43,11 @@ protocols:
     - 'perzike'
 win:
   icon: build/icon.ico
+  extraResources:
+    - from: './extra/'
+      to: ''
+      filter:
+        - 'files/enableLoopback.exe'
   target:
     - nsis
 nsis:

@@ -13,8 +13,9 @@ if (process.argv[2] === 'stage-x64') {
   cpSync(`${staging}/x64`, 'extra', { recursive: true })
 } else if (process.platform === 'win32') {
   renameSync('extra', `${staging}/arm64`)
-  config.extraResources.find((entry) => entry.from === './extra/').from =
-    '.bundle-resources/${arch}'
+  for (const entry of [...config.extraResources, ...config.win.extraResources]) {
+    if (entry.from === './extra/') entry.from = '.bundle-resources/${arch}'
+  }
   config.nsis.artifactName = '${name}-windows-${version}-setup.${ext}'
   config.nsis.buildUniversalInstaller = true
   writeFileSync(configFile, JSON.stringify(config, null, 2))

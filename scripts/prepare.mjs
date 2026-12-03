@@ -298,6 +298,12 @@ const resolveASN = () =>
     file: 'ASN.mmdb',
     downloadURL: `https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb`
   })
+const resolveUWPTool = () =>
+  resolveResource({
+    file: 'enableLoopback.exe',
+    downloadURL:
+      'https://github.com/Kuingsmile/uwp-tool/releases/download/latest/enableLoopback.exe'
+  })
 const resolvePerzikeService = () => {
   const goos = { win32: 'windows', darwin: 'darwin', linux: 'linux' }[platform]
   const goarch = { x64: 'amd64', ia32: '386', arm64: 'arm64', loong64: 'loong64' }[arch]
@@ -460,6 +466,7 @@ const tasks = [
   { name: 'geosite', func: resolveGeosite, retry: 5 },
   { name: 'geoip', func: resolveGeoIP, retry: 5 },
   { name: 'asn', func: resolveASN, retry: 5 },
+  { name: 'uwp-tool', func: resolveUWPTool, retry: 5, winOnly: true },
   {
     name: 'font',
     func: resolveFont,
