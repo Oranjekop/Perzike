@@ -185,6 +185,9 @@ export const english: Readonly<Record<string, string>> = {
   '完全退出软件，只保留内核进程': 'Quit the app while leaving the core running.',
   '卸载 Perzike': 'Uninstall Perzike',
   'GitHub 更新令牌': 'GitHub update token',
+  'GitHub 更新令牌帮助': 'GitHub update token help',
+  '可选。用于验证 GitHub 更新请求，减少限流。创建经典令牌时无需勾选权限，生成后粘贴到此处并保存。':
+    'Optional. Authenticate GitHub update requests to reduce rate-limit errors. Create a classic token without selecting any scopes, then paste it here and save.',
   已配置: 'Configured',
   可选: 'Optional',
   打开引导页面: 'Open walkthrough',
@@ -231,6 +234,7 @@ export const english: Readonly<Record<string, string>> = {
   生成: 'Generate',
   允许主动测速: 'Allow latency tests',
   允许切换订阅配置: 'Allow switching profiles',
+  允许切换代理节点: 'Allow switching proxies',
   接入地址: 'Endpoint',
   启动失败: 'Could not start',
   已关闭: 'Off',
@@ -798,9 +802,10 @@ export const english: Readonly<Record<string, string>> = {
     'GitHub temporarily limits checksum requests for older updates. Download the release manually or try again later.',
   'GitHub 未找到更新资源': 'GitHub update asset not found',
   '例：tls://dns.alidns.com': 'Example: tls://dns.alidns.com',
-  '注意：此处编辑配置更新订阅后会还原，如需要自定义配置请使用':
-    'Updating this subscription resets edits made here. To customize it, use',
-  功能: '.',
+  '更新订阅会还原此处的修改。': 'Updating the subscription resets these edits.',
+  使用覆写: 'Use overrides',
+  编辑覆写脚本: 'Edit override script',
+  编辑覆写配置: 'Edit override config',
   '例：198.18.0.1/16': 'Example: 198.18.0.1/16',
   '例：fc00::/18': 'Example: fc00::/18',
   '例：+.lan': 'Example: +.lan',
@@ -883,10 +888,10 @@ export const english: Readonly<Record<string, string>> = {
   选择备份位置: 'Choose backup location',
   选择备份目录: 'Choose backup folder',
   选择订阅文件: 'Choose subscription file',
-  '系统代理已开启': 'System proxy enabled',
-  '系统代理已关闭': 'System proxy disabled',
-  '虚拟网卡已开启': 'TUN enabled',
-  '虚拟网卡已关闭': 'TUN disabled'
+  系统代理已开启: 'System proxy enabled',
+  系统代理已关闭: 'System proxy disabled',
+  虚拟网卡已开启: 'TUN enabled',
+  虚拟网卡已关闭: 'TUN disabled'
 }
 
 export const shortEnglish = {

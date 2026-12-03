@@ -113,8 +113,22 @@ const Actions: React.FC = () => {
             {t('打开引导页面')}
           </Button>
         </SettingItem>
-        <SettingItem title={t('GitHub 更新令牌')} divider>
-          <div className="flex min-w-0 items-center gap-2">
+        <SettingItem
+          title={t('GitHub 更新令牌')}
+          actions={
+            <Tooltip
+              content={t(
+                '可选。用于验证 GitHub 更新请求，减少限流。创建经典令牌时无需勾选权限，生成后粘贴到此处并保存。'
+              )}
+            >
+              <Button isIconOnly size="sm" variant="light" aria-label={t('GitHub 更新令牌帮助')}>
+                <IoIosHelpCircle className="text-lg" />
+              </Button>
+            </Tooltip>
+          }
+          divider
+        >
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
             <Input
               aria-label={t('GitHub 更新令牌')}
               size="sm"
@@ -123,7 +137,20 @@ const Actions: React.FC = () => {
               placeholder={tokenConfigured ? t('已配置') : t('可选')}
               value={updateToken}
               onValueChange={setUpdateToken}
+              className="w-36 max-w-full"
             />
+            <Button
+              size="sm"
+              onPress={() =>
+                window.open(
+                  'https://github.com/settings/tokens/new?description=Perzike%20Updates',
+                  '_blank',
+                  'noopener,noreferrer'
+                )
+              }
+            >
+              {t('生成')}
+            </Button>
             {tokenConfigured && (
               <Button size="sm" isDisabled={savingToken} onPress={() => changeUpdateToken('')}>
                 {t('清除')}

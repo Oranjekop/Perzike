@@ -76,36 +76,22 @@ const EditFileModal: React.FC<Props> = (props) => {
         />
       )}
       <ModalContent className="h-full w-[calc(100%-100px)]">
-        <ModalHeader className="flex pb-0 app-drag">
-          <div className="flex justify-start">
-            <div className="flex items-center">{t('编辑订阅')}</div>
-            {isRemote && (
-              <small className="ml-2 text-foreground-500">
-                {t('注意：此处编辑配置更新订阅后会还原，如需要自定义配置请使用')}
-                <Button
-                  size="sm"
-                  color="primary"
-                  variant="light"
-                  className="app-nodrag"
-                  onPress={() => {
-                    navigate('/override')
-                  }}
-                >
-                  {t('覆写')}
-                </Button>
-                {t('功能')}
-              </small>
-            )}
+        <ModalHeader className="shrink-0 pb-0 app-drag">{t('编辑订阅')}</ModalHeader>
+        <ModalBody className="min-h-0">
+          {isRemote && (
+            <div className="shrink-0 text-xs leading-5 text-foreground-500">
+              {t('更新订阅会还原此处的修改。')}
+            </div>
+          )}
+          <div className="min-h-0 flex-1">
+            <BaseEditor
+              language="yaml"
+              value={currData}
+              originalValue={isDiff ? originalData : undefined}
+              onChange={(value) => setCurrData(value)}
+              diffRenderSideBySide={sideBySide}
+            />
           </div>
-        </ModalHeader>
-        <ModalBody className="h-full">
-          <BaseEditor
-            language="yaml"
-            value={currData}
-            originalValue={isDiff ? originalData : undefined}
-            onChange={(value) => setCurrData(value)}
-            diffRenderSideBySide={sideBySide}
-          />
         </ModalBody>
         <ModalFooter className="pt-0 flex justify-between">
           <div className="flex items-center space-x-2">
@@ -117,6 +103,11 @@ const EditFileModal: React.FC<Props> = (props) => {
             </Switch>
           </div>
           <div className="flex gap-2">
+            {isRemote && (
+              <Button size="sm" onPress={() => navigate('/override')}>
+                {t('使用覆写')}
+              </Button>
+            )}
             <Button size="sm" onPress={handleClose}>
               {t('取消')}
             </Button>

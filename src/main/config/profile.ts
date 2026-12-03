@@ -1,4 +1,5 @@
 import { getControledMihomoConfig } from './controledMihomo'
+import { forgetProfileUpdateStatus, recordProfileUpdate } from './profile-update-status'
 import { mihomoProfileWorkDir, mihomoWorkDir, profileConfigPath, profilePath } from '../utils/dirs'
 import { addProfileUpdater, delProfileUpdater } from '../core/profileUpdater'
 import { readFile, writeFile, rm, mkdir } from 'fs/promises'
@@ -73,6 +74,16 @@ export async function updateProfileItem(item: ProfileItem): Promise<void> {
 }
 
 export async function addProfileItem(item: Partial<ProfileItem>): Promise<void> {
+  try {
+    const id = await saveProfileItem(item)
+    if (item.type === 'remote') recordProfileUpdate(id)
+  } catch (error) {
+    if (item.id && item.type === 'remote') recordProfileUpdate(item.id, error)
+    throw error
+  }
+}
+
+async function saveProfileItem(item: Partial<ProfileItem>): Promise<string> {
   const newItem = await createProfile(item)
   const config = await getProfileConfig()
   if (await getProfileItem(newItem.id)) {
@@ -86,6 +97,7 @@ export async function addProfileItem(item: Partial<ProfileItem>): Promise<void> 
     await changeCurrentProfile(newItem.id)
   }
   await addProfileUpdater(newItem)
+  return newItem.id
 }
 
 export async function removeProfileItem(id: string): Promise<void> {
@@ -112,6 +124,7 @@ export async function removeProfileItem(id: string): Promise<void> {
   }
   await deleteProxyGroupState(id)
   await delProfileUpdater(id)
+  forgetProfileUpdateStatus(id)
 }
 
 export async function getCurrentProfileItem(): Promise<ProfileItem> {

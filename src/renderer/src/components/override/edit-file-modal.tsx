@@ -76,8 +76,7 @@ const EditFileModal: React.FC<Props> = (props) => {
       )}
       <ModalContent className="h-full w-[calc(100%-100px)]">
         <ModalHeader className="flex pb-0 app-drag">
-          {t('编辑覆写')}
-          {language === 'javascript' ? t('脚本') : t('配置')}
+          {language === 'javascript' ? t('编辑覆写脚本') : t('编辑覆写配置')}
         </ModalHeader>
         <ModalBody className="h-full">
           <BaseEditor

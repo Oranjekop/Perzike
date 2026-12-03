@@ -9,6 +9,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod'
 import { getAppConfig } from '../config'
 import { changeCurrentProfile, getCurrentProfileItem, getProfileConfig } from '../config/profile'
+import { getProfileUpdateStatus } from '../config/profile-update-status'
+import { serviceStatus } from '../service/manager'
 import {
   mihomoChangeProxy,
   mihomoConfig,
@@ -23,7 +25,7 @@ import {
 import { dataDir } from '../utils/dirs'
 import { decryptStringStrict, encryptStringStrict } from '../utils/encrypt'
 import { getCachedMihomoLogs } from '../utils/log'
-import { getTrafficTrend } from './trafficStats'
+import { getTrafficStats, getTrafficTrend } from './trafficStats'
 
 const host = '127.0.0.1'
 const portSchema = z.number().int().min(1024).max(65535)
@@ -32,6 +34,7 @@ const settingsSchema = z.object({
   port: portSchema,
   allowDelayTest: z.boolean(),
   allowProfileSwitch: z.boolean().default(false),
+  allowProxySwitch: z.boolean().default(false),
   keyHash: z
     .string()
     .regex(/^[a-f0-9]{64}$/)
@@ -51,7 +54,8 @@ let settings: StoredSettings = {
   enabled: false,
   port: 17890,
   allowDelayTest: false,
-  allowProfileSwitch: false
+  allowProfileSwitch: false,
+  allowProxySwitch: false
 }
 let listener: Server | undefined
 let sessionKey: string | undefined
@@ -66,14 +70,28 @@ const configFile = (): string => path.join(dataDir(), 'mcp.json')
 const digest = (value: string): Buffer => createHash('sha256').update(value).digest()
 const name = z.string().min(1).max(512)
 const offset = z.number().int().min(0).max(100_000).default(0)
+const hostname = z
+  .string()
+  .trim()
+  .max(254)
+  .regex(/^[\p{L}\p{N}.-]+$/u)
+const normalizeHost = (host: string) => host.toLowerCase().replace(/\.$/, '')
+type Mutation = 'select_proxy' | 'restore_auto_proxy' | 'switch_profile'
+const operationHistory: {
+  operation: Mutation
+  target: string
+  time: string
+  outcome: 'success' | 'error'
+}[] = []
 
 export function getMcpSettings(): McpSettings {
-  const { enabled, port, allowDelayTest, allowProfileSwitch, keyHash } = settings
+  const { enabled, port, allowDelayTest, allowProfileSwitch, allowProxySwitch, keyHash } = settings
   return {
     enabled,
     port,
     allowDelayTest,
     allowProfileSwitch,
+    allowProxySwitch,
     hasKey: Boolean(keyHash),
     running: Boolean(listener?.listening)
   }
@@ -112,15 +130,18 @@ export function copyMcpConfig(candidate?: unknown): void {
     'list_proxy_groups',
     'get_active_profile',
     'get_traffic_summary',
-    'select_proxy',
     'diagnose_proxy',
-    'restore_auto_proxy',
+    'explain_connection',
+    'get_traffic_ranking',
+    'get_profile_update_status',
+    'list_operations',
     'list_providers',
     'get_traffic_trend',
     'list_profiles'
   ]
   if (settings.allowDelayTest) tools.push('test_proxy_delay', 'test_group_delay')
   if (settings.allowProfileSwitch) tools.push('switch_profile')
+  if (settings.allowProxySwitch) tools.push('select_proxy', 'restore_auto_proxy')
   clipboard.writeText(
     [
       '请将以下 Perzike MCP 服务添加到本机 Agent，使用 Streamable HTTP。按你的客户端配置格式映射 URL 和 Authorization 请求头。',
@@ -129,7 +150,7 @@ export function copyMcpConfig(candidate?: unknown): void {
       JSON.stringify(config, null, 2),
       '```',
       '',
-      `可用工具：${tools.join('、')}。select_proxy 会直接切换代理节点。`,
+      `可用工具：${tools.join('、')}。`,
       '接入密钥仅供信任的本机客户端使用，请勿公开。'
     ].join('\n')
   )
@@ -300,7 +321,7 @@ async function startListener(port: number): Promise<Server> {
 }
 
 function createMcpServer(
-  { allowDelayTest, allowProfileSwitch }: StoredSettings,
+  { allowDelayTest, allowProfileSwitch, allowProxySwitch }: StoredSettings,
   isAuthorized: () => boolean
 ): McpServer {
   const mcp = new McpServer({ name: 'perzike', version: app.getVersion() })
@@ -324,16 +345,30 @@ function createMcpServer(
   const currentGroup = async (group: string) =>
     (await mihomoGroups()).find(({ name }) => name === group)
 
-  async function mutate(run: () => Promise<ReturnType<typeof result> | ReturnType<typeof fail>>) {
-    if (switching) return fail('已有代理或配置切换正在执行。')
-    switching = true
-    try {
-      return await run()
-    } catch {
-      return unavailable()
-    } finally {
-      switching = false
-    }
+  async function mutate(
+    operation: Mutation,
+    target: string,
+    run: () => Promise<ReturnType<typeof result> | ReturnType<typeof fail>>
+  ) {
+    const response = await (async () => {
+      if (switching) return fail('已有代理或配置切换正在执行。')
+      switching = true
+      try {
+        return await run()
+      } catch {
+        return unavailable()
+      } finally {
+        switching = false
+      }
+    })()
+    operationHistory.push({
+      operation,
+      target,
+      time: new Date().toISOString(),
+      outcome: 'isError' in response ? 'error' : 'success'
+    })
+    if (operationHistory.length > 100) operationHistory.shift()
+    return response
   }
 
   async function runDelay(run: () => Promise<ReturnType<typeof result> | ReturnType<typeof fail>>) {
@@ -493,48 +528,50 @@ function createMcpServer(
         })
     )
   }
-  mcp.registerTool(
-    'select_proxy',
-    {
-      description: '直接切换指定代理组中的现有节点。',
-      inputSchema: { group: name, node: name },
-      annotations: write
-    },
-    async ({ group, node }) =>
-      mutate(async () => {
-        const profile = await getCurrentProfileItem()
-        const found = await currentGroup(group)
-        if (!found?.all.some(({ name }) => name === node)) return fail('找不到该组中的目标节点。')
-        if ((await getCurrentProfileItem()).id !== profile.id || !isAuthorized())
-          return unavailable()
-        await mihomoChangeProxy(group, node)
-        const groups = await mihomoGroups().catch(() => [])
-        const selected = groups.find(({ name }) => name === group)?.now ?? null
-        return result({ group, previous: found.now, selected, requested: node, applied: true })
-      })
-  )
-  mcp.registerTool(
-    'restore_auto_proxy',
-    {
-      description: '解除 URLTest、Fallback 或 LoadBalance 代理组的手动固定。',
-      inputSchema: { group: name },
-      annotations: write
-    },
-    async ({ group }) =>
-      mutate(async () => {
-        const profile = await getCurrentProfileItem()
-        const found = await currentGroup(group)
-        if (!found || !['URLTest', 'Fallback', 'LoadBalance'].includes(found.type))
-          return fail('该代理组不支持恢复自动选点。')
-        if ((await getCurrentProfileItem()).id !== profile.id || !isAuthorized())
-          return unavailable()
-        if (!found.fixed)
-          return result({ group, previous: found.now, selected: found.now, changed: false })
-        await mihomoUnfixedProxy(group)
-        const after = await currentGroup(group).catch(() => undefined)
-        return result({ group, previous: found.now, selected: after?.now ?? null, changed: true })
-      })
-  )
+  if (allowProxySwitch) {
+    mcp.registerTool(
+      'select_proxy',
+      {
+        description: '直接切换指定代理组中的现有节点。',
+        inputSchema: { group: name, node: name },
+        annotations: write
+      },
+      async ({ group, node }) =>
+        mutate('select_proxy', `${group} → ${node}`, async () => {
+          const profile = await getCurrentProfileItem()
+          const found = await currentGroup(group)
+          if (!found?.all.some(({ name }) => name === node)) return fail('找不到该组中的目标节点。')
+          if ((await getCurrentProfileItem()).id !== profile.id || !isAuthorized())
+            return unavailable()
+          await mihomoChangeProxy(group, node)
+          const groups = await mihomoGroups().catch(() => [])
+          const selected = groups.find(({ name }) => name === group)?.now ?? null
+          return result({ group, previous: found.now, selected, requested: node, applied: true })
+        })
+    )
+    mcp.registerTool(
+      'restore_auto_proxy',
+      {
+        description: '解除 URLTest、Fallback 或 LoadBalance 代理组的手动固定。',
+        inputSchema: { group: name },
+        annotations: write
+      },
+      async ({ group }) =>
+        mutate('restore_auto_proxy', group, async () => {
+          const profile = await getCurrentProfileItem()
+          const found = await currentGroup(group)
+          if (!found || !['URLTest', 'Fallback', 'LoadBalance'].includes(found.type))
+            return fail('该代理组不支持恢复自动选点。')
+          if ((await getCurrentProfileItem()).id !== profile.id || !isAuthorized())
+            return unavailable()
+          if (!found.fixed)
+            return result({ group, previous: found.now, selected: found.now, changed: false })
+          await mihomoUnfixedProxy(group)
+          const after = await currentGroup(group).catch(() => undefined)
+          return result({ group, previous: found.now, selected: after?.now ?? null, changed: true })
+        })
+    )
+  }
   mcp.registerTool(
     'list_profiles',
     {
@@ -564,7 +601,7 @@ function createMcpServer(
         annotations: { ...write, destructiveHint: true }
       },
       async ({ id }) =>
-        mutate(async () => {
+        mutate('switch_profile', id, async () => {
           const { items } = await getProfileConfig()
           const target = items.find((item) => item.id === id)
           if (!target) return fail('找不到该本机配置。')
@@ -621,10 +658,11 @@ function createMcpServer(
       annotations: readOnly
     },
     async ({ group }) => {
-      const [core, config, target] = await Promise.allSettled([
+      const [core, config, target, service] = await Promise.allSettled([
         mihomoVersion(),
         mihomoConfig(),
-        mihomoGroups()
+        mihomoGroups(),
+        serviceStatus()
       ])
       const groups = target.status === 'fulfilled' ? target.value : []
       const focused =
@@ -641,6 +679,8 @@ function createMcpServer(
       }
       return result({
         coreRunning: core.status === 'fulfilled',
+        coreReachable: core.status === 'fulfilled',
+        serviceStatus: service.status === 'fulfilled' ? service.value : 'unknown',
         mode: config.status === 'fulfilled' ? config.value.mode : null,
         group: group ?? null,
         groupsAvailable: target.status === 'fulfilled',
@@ -658,6 +698,119 @@ function createMcpServer(
         recentWarningsAndErrors: counts
       })
     }
+  )
+  mcp.registerTool(
+    'explain_connection',
+    {
+      description: '按主机名查询已观察到的活动连接及其规则、代理链。没有匹配表示当前未观测到连接。',
+      inputSchema: { host: hostname, offset },
+      annotations: readOnly
+    },
+    async ({ host, offset }) => {
+      try {
+        const { connections } = await mihomoGetConnections()
+        const key = normalizeHost(host)
+        const matches = (connections ?? []).filter(({ metadata }) =>
+          [metadata.host, metadata.sniffHost, metadata.destinationIP].some(
+            (value) => value && normalizeHost(value) === key
+          )
+        )
+        return result({
+          observed: matches.length > 0,
+          total: matches.length,
+          connections: matches.slice(offset, offset + 20).map(({ rule, rulePayload, chains }) => ({
+            rule,
+            rulePayload:
+              typeof rulePayload === 'string' &&
+              /^(?:domain(?:suffix|keyword)?|geosite|geoip|ruleset|ipcidr|match)$/i.test(rule) &&
+              /^[\p{L}\p{N}._,/:*-]{1,256}$/u.test(rulePayload)
+                ? rulePayload
+                : null,
+            chains: [...chains].reverse().slice(0, 16)
+          }))
+        })
+      } catch {
+        return unavailable()
+      }
+    }
+  )
+  mcp.registerTool(
+    'get_traffic_ranking',
+    {
+      description: '按策略或网卡列出流量排行，不返回域名。',
+      inputSchema: {
+        period: z.enum(['today', 'month', 'lastMonth']).default('today'),
+        groupBy: z.enum(['strategy', 'interface']).default('strategy'),
+        limit: z.number().int().min(1).max(30).default(10)
+      },
+      annotations: readOnly
+    },
+    async ({ period, groupBy, limit }) => {
+      const { groups, total, updatedAt } = getTrafficStats(period, groupBy)
+      return result({
+        period,
+        groupBy,
+        totalBytes: total,
+        updatedAt,
+        groups: groups.slice(0, limit)
+      })
+    }
+  )
+  mcp.registerTool(
+    'get_profile_update_status',
+    {
+      description: '查看远程订阅的自动更新设置与本次运行记录，不返回订阅地址。',
+      inputSchema: { id: name.optional(), offset },
+      annotations: readOnly
+    },
+    async ({ id, offset }) => {
+      const { items } = await getProfileConfig()
+      const profiles = items.filter((item) => item.type === 'remote' && (!id || item.id === id))
+      return result({
+        total: profiles.length,
+        profiles: profiles.slice(offset, offset + 30).map((item) => ({
+          id: item.id,
+          name: item.name,
+          autoUpdate: item.autoUpdate ?? false,
+          lastUpdatedAt: typeof item.updated === 'number' ? item.updated : null,
+          sessionUpdate: getProfileUpdateStatus(item.id) ?? null
+        }))
+      })
+    }
+  )
+  mcp.registerTool(
+    'list_operations',
+    {
+      description: '查看本次运行中最近 100 次 MCP 切换操作。共享接入密钥无法区分客户端。',
+      inputSchema: { offset },
+      annotations: readOnly
+    },
+    async ({ offset }) =>
+      result({
+        total: operationHistory.length,
+        operations: [...operationHistory].reverse().slice(offset, offset + 20)
+      })
+  )
+  mcp.registerPrompt(
+    'troubleshoot_proxy',
+    { description: '按实际连接与服务状态排查代理问题', argsSchema: { host: hostname.optional() } },
+    ({ host }) => ({
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: [
+              host
+                ? `先用 explain_connection 查询 ${host} 的已观察连接。`
+                : '如果我提供了具体主机名，先查询该主机的已观察连接。',
+              '用 diagnose_proxy 查看服务、内核和错误类别。区分实际观测与推测；如果未观测到连接，请说明。',
+              '仅做只读排查，给出证据与建议。'
+            ].join(' ')
+          }
+        }
+      ]
+    })
   )
   return mcp
 }

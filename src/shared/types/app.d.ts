@@ -3,6 +3,7 @@ interface McpSettings {
   port: number
   allowDelayTest: boolean
   allowProfileSwitch: boolean
+  allowProxySwitch: boolean
   hasKey: boolean
   running: boolean
 }

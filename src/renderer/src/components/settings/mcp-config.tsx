@@ -19,6 +19,7 @@ function McpConfigForm({
   const [port, setPort] = useState(String(initial.port))
   const [allowDelayTest, setAllowDelayTest] = useState(initial.allowDelayTest)
   const [allowProfileSwitch, setAllowProfileSwitch] = useState(initial.allowProfileSwitch)
+  const [allowProxySwitch, setAllowProxySwitch] = useState(initial.allowProxySwitch)
   const [key, setKey] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -30,6 +31,7 @@ function McpConfigForm({
         port: Number(port),
         allowDelayTest,
         allowProfileSwitch,
+        allowProxySwitch,
         key: key || undefined
       })
       setSettings(saved)
@@ -102,6 +104,14 @@ function McpConfigForm({
           size="sm"
           isSelected={allowProfileSwitch}
           onValueChange={setAllowProfileSwitch}
+          isDisabled={saving}
+        />
+      </SettingItem>
+      <SettingItem title={t('允许切换代理节点')} divider>
+        <Switch
+          size="sm"
+          isSelected={allowProxySwitch}
+          onValueChange={setAllowProxySwitch}
           isDisabled={saving}
         />
       </SettingItem>

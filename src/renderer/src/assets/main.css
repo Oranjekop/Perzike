@@ -367,10 +367,13 @@ html[lang='en'] .ui-tabs.w-fit .ui-tab {
   font-weight: 600;
 }
 
+.app-sidebar-grid .ui-card-footer :is(h3, h4) {
+  line-height: 1.5rem;
+}
+
 html[lang='en'] .app-sidebar-grid .ui-card-footer :is(h3, h4) {
   min-width: 0;
   font-size: 0.875rem;
-  line-height: 1.35;
   white-space: normal;
   overflow-wrap: anywhere;
 }
