@@ -238,7 +238,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
           </SettingItem>
         </ModalBody>
         <ModalFooter>
-          <Button size="sm" variant="light" onPress={onClose}>
+          <Button size="sm" onPress={onClose}>
             取消
           </Button>
           <Button size="sm" color="primary" onPress={onSave}>

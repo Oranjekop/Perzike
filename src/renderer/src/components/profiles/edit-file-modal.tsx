@@ -116,7 +116,7 @@ const EditFileModal: React.FC<Props> = (props) => {
             </Switch>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" variant="light" onPress={handleClose}>
+            <Button size="sm" onPress={handleClose}>
               取消
             </Button>
             <Button

@@ -54,7 +54,7 @@ const ConfirmModal: React.FC<Props> = (props) => {
 
     return (
       <>
-        <Button size="sm" variant="light" onPress={() => onChange(false)}>
+        <Button size="sm" onPress={() => onChange(false)}>
           {cancelText}
         </Button>
         <Button

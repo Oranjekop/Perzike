@@ -163,7 +163,7 @@ const Viewer: React.FC<Props> = (props) => {
             {
               key: 'cancel',
               text: '取消',
-              variant: 'light',
+              color: 'default',
               onPress: () => {}
             },
             {

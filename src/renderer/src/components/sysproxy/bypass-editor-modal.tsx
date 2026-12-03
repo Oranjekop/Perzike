@@ -60,7 +60,7 @@ const ByPassEditorModal: React.FC<Props> = (props) => {
           />
         </ModalBody>
         <ModalFooter className="pt-0">
-          <Button size="sm" variant="light" onPress={onCancel}>
+          <Button size="sm" onPress={onCancel}>
             取消
           </Button>
           <Button size="sm" color="primary" onPress={handleConfirm}>

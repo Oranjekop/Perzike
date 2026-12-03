@@ -117,7 +117,7 @@ const UpdaterModal: React.FC<Props> = (props) => {
             <Modal.Footer className="pt-0 pb-0">
               <Button
                 size="sm"
-                className="h-7 min-w-0 px-3 text-sm leading-none"
+                className="ui-dismiss-button h-7 min-w-0 px-3 text-sm leading-none"
                 variant="secondary"
                 onPress={handleCancel}
               >
