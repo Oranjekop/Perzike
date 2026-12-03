@@ -28,17 +28,25 @@
 
 ## MCP 接入
 
-在「应用设置 → MCP 接入」中开启服务，设置端口并输入或生成密钥，然后保存。点「复制接入配置」即可将配置摘要交给本机 Agent。服务仅监听本机，客户端使用 Streamable HTTP 连接 `http://127.0.0.1:17890/mcp`，端口以设置页显示为准。请求头使用 `Authorization: Bearer <接入密钥>`。系统安全存储不可用时，重启后复制配置需重新输入已保存的密钥。
+MCP 默认关闭。在「应用设置 → MCP 接入」中开启服务，输入或生成密钥并保存，再点「复制接入配置」，将配置添加到支持 Streamable HTTP 的本机客户端。
 
-- `get_status` 查看运行状态，`get_active_profile` 查看当前配置名称和 ID，`get_traffic_summary` 查看累计流量及活动连接数。
-- `list_proxy_groups` 查看代理组及当前选择，传入 `group` 可分页查看该组节点及最近延迟。
-- `diagnose_proxy` 汇总系统服务、内核可达性、最近测速和错误类别。`list_providers` 列出规则或代理提供者摘要，`get_traffic_trend` 查看小时、日或周的聚合趋势。趋势从启用新统计的版本开始积累。
-- `select_proxy` 和 `restore_auto_proxy` 需开启「允许切换代理节点」。`list_profiles` 列出已有配置，`switch_profile` 需单独授权，会重载内核。
-- `explain_connection` 按主机名查询活动连接的规则与代理链。无匹配时返回未观测到连接。`get_traffic_ranking` 按策略或网卡查看流量排行。
-- `get_profile_update_status` 查看远程订阅的自动更新设置及本次运行的失败类别。`list_operations` 查看本次运行最近的 MCP 切换操作。支持 Prompt 的客户端可调用 `troubleshoot_proxy` 开始只读排查。
-- `test_proxy_delay` 和 `test_group_delay` 需开启主动测速，使用 Perzike 的测速地址。组内测速每次最多五个候选节点。
+服务仅监听 `127.0.0.1`。默认地址为 `http://127.0.0.1:17890/mcp`，端口以设置页为准。客户端使用 `Authorization: Bearer <接入密钥>` 请求头。关闭接入或更换密钥即可撤销旧客户端的访问权限。系统安全存储不可用时，应用重启后需重新输入原密钥才能复制配置。
 
-可以关闭接入或更换密钥以撤销旧客户端权限。
+| 用途 | 工具与返回内容 |
+| --- | --- |
+| 连接排障 | `explain_connection` 按主机名查询已观测到的活动连接，返回命中规则和代理链。无匹配表示当前未观测到连接。`diagnose_proxy` 汇总系统服务状态、内核可达性、最近测速和错误类别。 |
+| 运行状态 | `get_status` 查看应用和内核状态，`get_active_profile` 查看当前配置，`list_profiles` 列出已有配置。 |
+| 代理与规则 | `list_proxy_groups` 查看组和当前节点，传入 `group` 可分页查看候选节点和最近延迟。`list_providers` 查看代理或规则提供者摘要。 |
+| 流量统计 | `get_traffic_summary` 查看内核累计流量和活动连接数，`get_traffic_trend` 查看小时、日或周的聚合趋势，`get_traffic_ranking` 按策略或网卡查看排行。 |
+| 订阅与操作记录 | `get_profile_update_status` 查看远程订阅的自动更新设置、上次更新时间和本次运行的失败类别。`list_operations` 查看本次运行最近 100 次 MCP 切换操作。应用重启后清空会话记录，共享密钥无法区分调用客户端。 |
+
+支持 MCP Prompt 的客户端可通过 `troubleshoot_proxy` 发起只读排查，结合连接证据和服务状态定位问题。
+
+以下权限默认关闭，可在 MCP 设置中分别开启：
+
+- **允许主动测速**：开放 `test_proxy_delay` 和 `test_group_delay`。使用 Perzike 配置的测速地址，组内测速每次最多五个候选节点。
+- **允许切换代理节点**：开放 `select_proxy` 和 `restore_auto_proxy`，用于切换已有节点或解除自动代理组的手动固定。
+- **允许切换订阅配置**：开放 `switch_profile`。切换已有配置会重载内核，现有连接可能中断。
 
 ## 开发
 
