@@ -12,10 +12,11 @@ interface Props {
   group: ControllerMixedGroup
   onSelect: (group: string, proxy: string) => void
   selected: boolean
+  flat?: boolean
 }
 
 const ProxyItem: React.FC<Props> = (props) => {
-  const { mutateProxies, proxyDisplayLayout, group, proxy, selected, onSelect, onProxyDelay } =
+  const { mutateProxies, proxyDisplayLayout, group, proxy, selected, onSelect, onProxyDelay, flat } =
     props
 
   const delay = useMemo(() => {
@@ -58,8 +59,12 @@ const ProxyItem: React.FC<Props> = (props) => {
       data-proxy-node=""
       data-selected={selected}
       data-fixed={Boolean(fixed)}
-      shadow="sm"
-      className={`${fixed ? 'bg-secondary/25' : selected ? 'bg-primary text-primary-foreground dark:bg-primary/80' : 'proxy-node-card bg-white dark:bg-content1'} h-full border border-default-200/35 transition-colors`}
+      shadow={flat ? 'none' : 'sm'}
+      className={
+        flat
+          ? 'h-full transition-colors'
+          : `${fixed ? 'bg-secondary/25' : selected ? 'bg-primary text-primary-foreground dark:bg-primary/80' : 'proxy-node-card bg-white dark:bg-content1'} h-full border border-default-200/35 transition-colors`
+      }
       radius="sm"
     >
       <CardBody className="py-1.5 px-2">

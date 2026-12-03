@@ -685,6 +685,7 @@ const Proxies: React.FC = () => {
                             group={group}
                             proxyDisplayLayout={proxyDisplayLayout}
                             selected={isSelected}
+                            flat
                           />
                         </div>
                       )

@@ -664,6 +664,11 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   background: var(--app-card-surface);
 }
 
+.dark .proxy-group-card-list {
+  --app-input-surface: var(--default);
+  --app-input-hover-surface: hsl(var(--heroui-default-300));
+}
+
 .proxy-group-card-list .ui-card[data-proxy-node] {
   border: 0;
   border-radius: 8px;
