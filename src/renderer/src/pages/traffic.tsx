@@ -458,7 +458,6 @@ const TrafficStats: React.FC = () => {
           <ModalFooter>
             <Button
               className="app-nodrag"
-              variant="light"
               onPress={() => setSelectedKey(undefined)}
             >
               关闭

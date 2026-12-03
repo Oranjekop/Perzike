@@ -195,7 +195,7 @@ const Viewer: React.FC<Props> = (props) => {
           )}
         </ModalBody>
         <ModalFooter className="pt-0">
-          <Button size="sm" variant="light" onPress={onClose}>
+          <Button size="sm" onPress={onClose}>
             关闭
           </Button>
           {type == 'File' && !isLoading && (

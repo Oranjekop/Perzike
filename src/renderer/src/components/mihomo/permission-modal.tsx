@@ -285,7 +285,6 @@ const PermissionModal: React.FC<Props> = (props) => {
         <ModalFooter className="space-x-2">
           <Button
             size="sm"
-            variant="light"
             onPress={() => onChange(false)}
             isDisabled={Object.values(loading).some((v) => v)}
           >

@@ -88,7 +88,7 @@ const ConnectionSettingModal: React.FC<Props> = (props) => {
           </SettingItem>
         </ModalBody>
         <ModalFooter>
-          <Button size="sm" variant="light" onPress={onClose}>
+          <Button size="sm" onPress={onClose}>
             关闭
           </Button>
         </ModalFooter>

@@ -1,5 +1,9 @@
 # Perzike
 
+<p align="center">
+  <img src="build/icon-rounded.png" alt="Perzike 应用图标" width="96" height="96">
+</p>
+
 <h3 align="center">Another <a href="https://github.com/MetaCubeX/mihomo">Mihomo</a> GUI</h3>
 
 <p align="center">
@@ -7,6 +11,13 @@
     <img alt="GitHub release" src="https://img.shields.io/github/v/release/Oranjekop/Perzike?include_prereleases">
   </a>
 </p>
+
+## 应用截图
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/perzike-proxies-dark.png">
+  <img src="images/perzike-proxies-light.png" alt="Perzike 代理组界面，显示示例节点、延迟和侧栏">
+</picture>
 
 ## 特性
 

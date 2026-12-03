@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'fs'
 const pkg = readFileSync('package.json', 'utf-8')
 const { version } = JSON.parse(pkg)
 const releaseNotesFile = process.env.RELEASE_NOTES_FILE || 'release-notes.md'
-let changelog = existsSync(releaseNotesFile)
+const changelog = existsSync(releaseNotesFile)
   ? readFileSync(releaseNotesFile, 'utf-8')
   : `## ${version}\n\n### 更新内容\n\n- 发布 ${version}\n`
 const refTag = process.env.RELEASE_TAG || process.env.GITHUB_REF_NAME
@@ -30,20 +30,20 @@ if (process.env.RELEASE_ASSETS_FILE) {
   )
 }
 
+let releaseNotes = changelog
 if (process.env.SKIP_CHANGELOG !== '1') {
-  changelog += '\n### 下载地址：\n\n#### Windows10/11：\n\n'
-  changelog += `- [NSIS 安装包（x64、ARM64）](${downloadUrl}/perzike-windows-${version}-setup.exe)\n\n`
-  changelog += '\n#### macOS 11+：\n\n'
-  changelog += `- [通用 PKG（Intel、Apple 芯片）](${downloadUrl}/perzike-macos-${version}-universal.pkg)\n\n`
-  changelog += `- [卸载脚本（先退出应用）](${downloadUrl}/perzike-macos-${version}-universal-uninstall.command)\n\n`
-  changelog += '\n#### Linux：\n\n'
-  changelog += `- DEB：[64位](${downloadUrl}/perzike-linux-${version}-amd64.deb) | [ARM64](${downloadUrl}/perzike-linux-${version}-arm64.deb) | [loong64](${downloadUrl}/perzike-linux-${version}-loong64.deb)\n\n`
-  changelog += `- RPM：[64位](${downloadUrl}/perzike-linux-${version}-x86_64.rpm) | [ARM64](${downloadUrl}/perzike-linux-${version}-aarch64.rpm) | [loong64](${downloadUrl}/perzike-linux-${version}-loongarch64.rpm)\n\n`
-  changelog += `- PACMAN：[64位](${downloadUrl}/perzike-linux-${version}-x64.pkg.tar.zst) | [ARM64](${downloadUrl}/perzike-linux-${version}-aarch64.pkg.tar.zst) | [loong64](${downloadUrl}/perzike-linux-${version}-loong64.pkg.tar.zst)`
+  releaseNotes += '\n### 下载地址：\n\n#### Windows10/11：\n\n'
+  releaseNotes += `- [NSIS 安装包（x64、ARM64）](${downloadUrl}/perzike-windows-${version}-setup.exe)\n\n`
+  releaseNotes += '\n#### macOS 11+：\n\n'
+  releaseNotes += `- [通用 PKG（Intel、Apple 芯片）](${downloadUrl}/perzike-macos-${version}-universal.pkg)\n\n`
+  releaseNotes += `- [卸载脚本（先退出应用）](${downloadUrl}/perzike-macos-${version}-universal-uninstall.command)\n\n`
+  releaseNotes += '\n#### Linux：\n\n'
+  releaseNotes += `- DEB：[64位](${downloadUrl}/perzike-linux-${version}-amd64.deb) | [ARM64](${downloadUrl}/perzike-linux-${version}-arm64.deb) | [loong64](${downloadUrl}/perzike-linux-${version}-loong64.deb)\n\n`
+  releaseNotes += `- RPM：[64位](${downloadUrl}/perzike-linux-${version}-x86_64.rpm) | [ARM64](${downloadUrl}/perzike-linux-${version}-aarch64.rpm) | [loong64](${downloadUrl}/perzike-linux-${version}-loongarch64.rpm)\n\n`
+  releaseNotes += `- PACMAN：[64位](${downloadUrl}/perzike-linux-${version}-x64.pkg.tar.zst) | [ARM64](${downloadUrl}/perzike-linux-${version}-aarch64.pkg.tar.zst) | [loong64](${downloadUrl}/perzike-linux-${version}-loong64.pkg.tar.zst)`
 }
 if (version === '1.0.0') {
-  changelog += '\n\n此前安装过 1.26.x 的用户请从本页下载安装包，手动迁移到 1.0.0。\n'
+  releaseNotes += '\n\n此前安装过 1.26.x 的用户请从本页下载安装包，手动迁移到 1.0.0。\n'
 }
-latest.changelog = changelog
 writeFileSync('latest.yml', yaml.stringify(latest))
-writeFileSync(releaseNotesFile, changelog)
+writeFileSync(releaseNotesFile, releaseNotes)

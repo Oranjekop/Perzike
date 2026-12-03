@@ -72,7 +72,7 @@ const WebdavRestoreModal: React.FC<Props> = (props) => {
           )}
         </ModalBody>
         <ModalFooter>
-          <Button size="sm" variant="light" onPress={onClose}>
+          <Button size="sm" onPress={onClose}>
             关闭
           </Button>
         </ModalFooter>

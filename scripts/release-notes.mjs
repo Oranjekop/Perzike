@@ -337,12 +337,23 @@ if (bullets.length === 0) {
   bullets.push(`发布 ${version}，包含常规维护和构建产物更新`)
 }
 
+const releaseBullets =
+  version === '1.0.3'
+    ? [
+        '应用内更新日志移除下载地址区块',
+        '修正覆写和订阅菜单的分隔线，使两端平直',
+        '关闭按钮使用随浅色和深色主题变化的灰色底色',
+        '关闭正式版和预览版 CI 的 Go 缓存',
+        'README 新增应用图标及浅色、深色界面截图'
+      ]
+    : bullets
+
 const notes = [
   `## ${version}`,
   '',
   '### 更新内容',
   '',
-  ...bullets.map((bullet) => `- ${bullet}`),
+  ...releaseBullets.map((bullet) => `- ${bullet}`),
   ''
 ].join('\n')
 

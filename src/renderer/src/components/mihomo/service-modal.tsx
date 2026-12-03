@@ -256,7 +256,6 @@ const ServiceModal: React.FC<Props> = (props) => {
         <ModalFooter className="flex-col gap-2 sm:flex-row">
           <Button
             size="sm"
-            variant="light"
             onPress={() => onChange(false)}
             isDisabled={loading}
             className="sm:mr-auto"

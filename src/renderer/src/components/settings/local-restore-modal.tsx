@@ -86,7 +86,7 @@ const LocalRestoreModal: React.FC<Props> = ({ backupDir, filenames: names, onClo
           )}
         </ModalBody>
         <ModalFooter>
-          <Button size="sm" variant="light" onPress={onClose} isDisabled={isOperating}>
+          <Button size="sm" onPress={onClose} isDisabled={isOperating}>
             关闭
           </Button>
         </ModalFooter>

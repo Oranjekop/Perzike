@@ -361,7 +361,9 @@ export async function checkUpdate(): Promise<AppVersion | undefined> {
   if (!latest) throw new Error('正式版更新文件暂不可用，请稍后重试')
   if (latest.version.includes('-beta-') !== isBeta) throw new Error('更新文件与所选更新通道不符')
   if (!isNewerUpdate(latest.version, app.getVersion())) return undefined
-  return { version: latest.version, changelog: latest.changelog }
+  // Older release manifests also included the release page's download section.
+  const changelog = latest.changelog.split(/^ {0,3}#{1,6}[ \t]+下载地址[：:]?[ \t]*\r?$/m, 1)[0]
+  return { version: latest.version, changelog: changelog.trimEnd() }
 }
 
 function parseUpdateMetadata(text: string): UpdateMetadata {

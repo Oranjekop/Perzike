@@ -99,7 +99,7 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version-file: native/perzike-service/go.mod
-          cache-dependency-path: native/perzike-service/go.sum
+          cache: false
 
       - name: Install Dependencies and Prepare Linux
         if: runner.os == 'Linux'
