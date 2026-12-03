@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   Modal,
   ModalContent,
@@ -66,10 +67,10 @@ const EditFileModal: React.FC<Props> = (props) => {
     >
       {isConfirmOpen && (
         <ConfirmModal
-          title="确认取消"
-          description="您有未保存的修改，确定要取消吗？"
-          confirmText="放弃修改"
-          cancelText="继续编辑"
+          title={t('确认取消')}
+          description={t('您有未保存的修改，确定要取消吗？')}
+          confirmText={t('放弃修改')}
+          cancelText={t('继续编辑')}
           onChange={setIsConfirmOpen}
           onConfirm={onClose}
         />
@@ -77,10 +78,10 @@ const EditFileModal: React.FC<Props> = (props) => {
       <ModalContent className="h-full w-[calc(100%-100px)]">
         <ModalHeader className="flex pb-0 app-drag">
           <div className="flex justify-start">
-            <div className="flex items-center">编辑订阅</div>
+            <div className="flex items-center">{t('编辑订阅')}</div>
             {isRemote && (
               <small className="ml-2 text-foreground-500">
-                注意：此处编辑配置更新订阅后会还原，如需要自定义配置请使用
+                {t('注意：此处编辑配置更新订阅后会还原，如需要自定义配置请使用')}
                 <Button
                   size="sm"
                   color="primary"
@@ -90,9 +91,9 @@ const EditFileModal: React.FC<Props> = (props) => {
                     navigate('/override')
                   }}
                 >
-                  覆写
+                  {t('覆写')}
                 </Button>
-                功能
+                {t('功能')}
               </small>
             )}
           </div>
@@ -109,15 +110,15 @@ const EditFileModal: React.FC<Props> = (props) => {
         <ModalFooter className="pt-0 flex justify-between">
           <div className="flex items-center space-x-2">
             <Switch size="sm" isSelected={isDiff} onValueChange={setIsDiff}>
-              显示修改
+              {t('显示修改')}
             </Switch>
             <Switch size="sm" isSelected={sideBySide} onValueChange={setSideBySide}>
-              侧边显示
+              {t('侧边显示')}
             </Switch>
           </div>
           <div className="flex gap-2">
             <Button size="sm" onPress={handleClose}>
-              取消
+              {t('取消')}
             </Button>
             <Button
               size="sm"
@@ -127,7 +128,7 @@ const EditFileModal: React.FC<Props> = (props) => {
                 onClose()
               }}
             >
-              保存
+              {t('保存')}
             </Button>
           </div>
         </ModalFooter>

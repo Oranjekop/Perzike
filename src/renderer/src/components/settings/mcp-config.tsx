@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import { useState } from 'react'
 import useSWR from 'swr'
 import { Button, Input, Switch } from '@renderer/components/ui'
@@ -34,7 +35,7 @@ function McpConfigForm({
       setSettings(saved)
       onSaved(saved)
       setKey('')
-      notify('MCP 设置已保存', { variant: 'success' })
+      notify(t('MCP 设置已保存'), { variant: 'success' })
     } catch (error) {
       notify(error, { variant: 'danger' })
     } finally {
@@ -44,14 +45,14 @@ function McpConfigForm({
 
   return (
     <>
-      <SettingItem title="允许本机 MCP 接入" divider>
+      <SettingItem title={t('允许本机 MCP 接入')} divider>
         <Switch size="sm" isSelected={enabled} onValueChange={setEnabled} isDisabled={saving} />
       </SettingItem>
-      <SettingItem title="端口" divider>
+      <SettingItem title={t('端口')} divider>
         <Input
           size="sm"
           className="w-28"
-          aria-label="MCP 端口"
+          aria-label={t('MCP 端口')}
           type="number"
           min={1024}
           max={65535}
@@ -60,16 +61,16 @@ function McpConfigForm({
           isDisabled={saving}
         />
       </SettingItem>
-      <SettingItem title="接入密钥" divider>
+      <SettingItem title={t('接入密钥')} divider>
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <Input
             size="sm"
             className="w-44 max-w-full"
-            aria-label="MCP 接入密钥"
+            aria-label={t('MCP 接入密钥')}
             type="password"
             autoComplete="off"
             maxLength={128}
-            placeholder={settings.hasKey ? '已设置，留空保留' : '输入或生成密钥'}
+            placeholder={settings.hasKey ? t('已设置，留空保留') : t('输入或生成密钥')}
             value={key}
             onValueChange={setKey}
             isDisabled={saving}
@@ -84,11 +85,11 @@ function McpConfigForm({
               setKey(Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(''))
             }}
           >
-            生成
+            {t('生成')}
           </Button>
         </div>
       </SettingItem>
-      <SettingItem title="允许主动测速" divider>
+      <SettingItem title={t('允许主动测速')} divider>
         <Switch
           size="sm"
           isSelected={allowDelayTest}
@@ -96,7 +97,7 @@ function McpConfigForm({
           isDisabled={saving}
         />
       </SettingItem>
-      <SettingItem title="允许切换订阅配置" divider>
+      <SettingItem title={t('允许切换订阅配置')} divider>
         <Switch
           size="sm"
           isSelected={allowProfileSwitch}
@@ -104,14 +105,14 @@ function McpConfigForm({
           isDisabled={saving}
         />
       </SettingItem>
-      <SettingItem title={settings.running ? '接入地址' : '服务状态'}>
+      <SettingItem title={settings.running ? t('接入地址') : t('服务状态')}>
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <span className="min-w-0 break-all text-right text-sm">
             {settings.running
               ? `http://127.0.0.1:${settings.port}/mcp`
               : settings.enabled
-                ? '启动失败'
-                : '已关闭'}
+                ? t('启动失败')
+                : t('已关闭')}
           </span>
           <div className="flex shrink-0 items-center gap-2">
             {settings.running && (
@@ -123,17 +124,17 @@ function McpConfigForm({
                 onPress={async () => {
                   try {
                     await copyMcpConfig(key || undefined)
-                    notify('接入配置已复制', { variant: 'success' })
+                    notify(t('接入配置已复制'), { variant: 'success' })
                   } catch (error) {
                     notify(error, { variant: 'danger' })
                   }
                 }}
               >
-                复制接入配置
+                {t('复制接入配置')}
               </Button>
             )}
             <Button size="sm" color="primary" isLoading={saving} onPress={save}>
-              保存
+              {t('保存')}
             </Button>
           </div>
         </div>
@@ -147,7 +148,7 @@ export default function McpConfig(): React.JSX.Element {
     revalidateOnFocus: false
   })
   return (
-    <SettingCard title="MCP 接入">
+    <SettingCard title={t('MCP 接入')}>
       {data ? (
         <McpConfigForm
           initial={data}
@@ -156,7 +157,7 @@ export default function McpConfig(): React.JSX.Element {
           }}
         />
       ) : (
-        <SettingItem title={error ? '无法读取 MCP 设置' : '正在读取 MCP 设置'} />
+        <SettingItem title={error ? t('无法读取 MCP 设置') : t('正在读取 MCP 设置')} />
       )}
     </SettingCard>
   )

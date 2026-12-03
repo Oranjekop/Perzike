@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n'
 import { Button, Card, CardBody, Chip } from '@renderer/components/ui'
 import BasePage from '@renderer/components/base/base-page'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
@@ -456,12 +457,12 @@ const Proxies: React.FC = () => {
                       {group.all.length}
                     </Chip>
                     <CollapseInput
-                      title="搜索节点"
+                      title={t('搜索节点')}
                       value={groupSearchValue}
                       onValueChange={(v) => updateSearchValue(index, v)}
                     />
                     <Button
-                      title="定位到当前节点"
+                      title={t('定位到当前节点')}
                       variant="light"
                       size="sm"
                       isIconOnly
@@ -470,7 +471,7 @@ const Proxies: React.FC = () => {
                       <FaLocationCrosshairs className="text-lg text-foreground-500" />
                     </Button>
                     <Button
-                      title="延迟测试"
+                      title={t('延迟测试')}
                       variant="light"
                       isLoading={isGroupDelaying}
                       size="sm"
@@ -638,12 +639,12 @@ const Proxies: React.FC = () => {
                       {group.all.length}
                     </Chip>
                     <CollapseInput
-                      title="搜索节点"
+                      title={t('搜索节点')}
                       value={groupSearchValue}
                       onValueChange={(value) => updateSearchValue(groupIndex, value)}
                     />
                     <Button
-                      title="定位到当前节点"
+                      title={t('定位到当前节点')}
                       variant="light"
                       size="sm"
                       isIconOnly
@@ -652,7 +653,7 @@ const Proxies: React.FC = () => {
                       <FaLocationCrosshairs className="text-lg text-foreground-500" />
                     </Button>
                     <Button
-                      title="延迟测试"
+                      title={t('延迟测试')}
                       variant="light"
                       isLoading={isGroupDelaying}
                       size="sm"
@@ -692,7 +693,7 @@ const Proxies: React.FC = () => {
                   </div>
                 ) : (
                   <div className="flex h-16 items-center justify-center text-sm text-foreground-400">
-                    没有匹配的代理节点
+                    {t('没有匹配的代理节点')}
                   </div>
                 )}
               </CardBody>
@@ -721,7 +722,7 @@ const Proxies: React.FC = () => {
 
   return (
     <BasePage
-      title="代理组"
+      title={t('代理组')}
       contentClassName={!isCardMode ? 'overflow-y-hidden' : undefined}
       header={
         <>
@@ -731,8 +732,8 @@ const Proxies: React.FC = () => {
             variant="light"
             color={showHiddenProxyGroups ? 'primary' : 'default'}
             className="app-nodrag"
-            title={showHiddenProxyGroups ? '隐藏已隐藏的代理组' : '显示隐藏代理组'}
-            aria-label={showHiddenProxyGroups ? '隐藏已隐藏的代理组' : '显示隐藏代理组'}
+            title={showHiddenProxyGroups ? t('隐藏已隐藏的代理组') : t('显示隐藏代理组')}
+            aria-label={showHiddenProxyGroups ? t('隐藏已隐藏的代理组') : t('显示隐藏代理组')}
             onPress={() => {
               void patchAppConfig({ showHiddenProxyGroups: !showHiddenProxyGroups })
             }}
@@ -748,7 +749,7 @@ const Proxies: React.FC = () => {
             isIconOnly
             variant="light"
             className="app-nodrag"
-            title="代理组设置"
+            title={t('代理组设置')}
             onPress={() => setIsSettingModalOpen(true)}
           >
             <MdTune className="text-lg" />
@@ -761,7 +762,7 @@ const Proxies: React.FC = () => {
         <div className="h-full w-full flex justify-center items-center">
           <div className="flex flex-col items-center">
             <MdDoubleArrow className="text-foreground-500 text-[100px]" />
-            <h2 className="text-foreground-500 text-[20px]">直连模式</h2>
+            <h2 className="text-foreground-500 text-[20px]">{t('直连模式')}</h2>
           </div>
         </div>
       ) : isCardMode ? (

@@ -1,3 +1,4 @@
+import { shortLabel, t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import BorderSwitch from '@renderer/components/base/border-swtich'
@@ -61,13 +62,13 @@ const SysproxySwitcher: React.FC<Props> = (props) => {
         <SidebarNavButton
           control={
             <BorderSwitch
-              aria-label="系统代理"
+              aria-label={t('系统代理')}
               isSelected={enable}
               onValueChange={onChange}
               isDisabled={disabled}
             />
           }
-          label="系统代理"
+          label={t('系统代理')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -120,9 +121,10 @@ const SysproxySwitcher: React.FC<Props> = (props) => {
         </CardBody>
         <CardFooter className="pt-1">
           <h3
+            title={t('系统代理')}
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            系统代理
+            {sysproxyCardStatus === 'col-span-1' ? shortLabel('系统代理') : t('系统代理')}
           </h3>
         </CardFooter>
       </Card>

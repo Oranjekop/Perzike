@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   Modal,
   ModalContent,
@@ -67,9 +68,9 @@ const ProfileSettingModal: React.FC<Props> = (props) => {
       scrollBehavior="inside"
     >
       <ModalContent className="flag-emoji">
-        <ModalHeader className="flex pb-0">订阅设置</ModalHeader>
+        <ModalHeader className="flex pb-0">{t('订阅设置')}</ModalHeader>
         <ModalBody className="py-2 gap-1">
-          <SettingItem title="显示日期" divider>
+          <SettingItem title={t('显示日期')} divider>
             <Tabs
               size="sm"
               color="primary"
@@ -80,14 +81,16 @@ const ProfileSettingModal: React.FC<Props> = (props) => {
                 })
               }}
             >
-              <Tab key="update" title="更新时间" />
-              <Tab key="expire" title="到期时间" />
+              <Tab key="update" title={t('更新时间')} />
+              <Tab key="expire" title={t('到期时间')} />
             </Tabs>
           </SettingItem>
           <SettingItem
-            title="为不同订阅分别指定工作目录"
+            title={t('为不同订阅分别指定工作目录')}
             actions={
-              <Tooltip content="开启后可以避免不同订阅中存在相同代理组名时无法分别保存选择的节点">
+              <Tooltip
+                content={t('开启后可以避免不同订阅中存在相同代理组名时无法分别保存选择的节点')}
+              >
                 <Button isIconOnly size="sm" variant="light">
                   <IoIosHelpCircle className="text-lg" />
                 </Button>
@@ -103,12 +106,12 @@ const ProfileSettingModal: React.FC<Props> = (props) => {
               }}
             />
           </SettingItem>
-          <SettingItem title="订阅拉取 UA" divider>
+          <SettingItem title={t('订阅拉取 UA')} divider>
             <Input
               size="sm"
               className="w-[60%]"
               value={ua}
-              placeholder={`默认 ${defaultUserAgent}`}
+              placeholder={t('默认 {0}', defaultUserAgent)}
               onValueChange={(v) => {
                 setUa(v)
                 setUaDebounce(v)
@@ -116,10 +119,10 @@ const ProfileSettingModal: React.FC<Props> = (props) => {
             />
           </SettingItem>
           <SettingItem
-            title="同步运行时配置到 Gist"
+            title={t('同步运行时配置到 Gist')}
             actions={
               <Button
-                title="复制 Gist URL"
+                title={t('复制 Gist URL')}
                 isIconOnly
                 size="sm"
                 variant="light"
@@ -152,7 +155,7 @@ const ProfileSettingModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter>
           <Button size="sm" onPress={onClose}>
-            关闭
+            {t('关闭')}
           </Button>
         </ModalFooter>
       </ModalContent>

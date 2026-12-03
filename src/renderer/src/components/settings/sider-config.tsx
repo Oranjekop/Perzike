@@ -1,22 +1,23 @@
+import { t } from '../../../../shared/i18n'
 import React from 'react'
 import SettingCard from '../base/base-setting-card'
 import SettingItem from '../base/base-setting-item'
 import { RadioGroup, Radio } from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 const titleMap = {
-  sysproxyCardStatus: '系统代理',
-  tunCardStatus: '虚拟网卡',
-  profileCardStatus: '订阅管理',
-  proxyCardStatus: '代理组',
-  ruleCardStatus: '规则',
-  resourceCardStatus: '外部资源',
-  overrideCardStatus: '覆写',
-  connectionCardStatus: '连接',
-  trafficCardStatus: '流量统计',
-  mihomoCoreCardStatus: '内核',
+  sysproxyCardStatus: t('系统代理'),
+  tunCardStatus: t('虚拟网卡'),
+  profileCardStatus: t('订阅管理'),
+  proxyCardStatus: t('代理组'),
+  ruleCardStatus: t('规则'),
+  resourceCardStatus: t('外部资源'),
+  overrideCardStatus: t('覆写'),
+  connectionCardStatus: t('连接'),
+  trafficCardStatus: t('流量统计'),
+  mihomoCoreCardStatus: t('内核'),
   dnsCardStatus: 'DNS',
-  sniffCardStatus: '域名嗅探',
-  logCardStatus: '日志',
+  sniffCardStatus: t('域名嗅探'),
+  logCardStatus: t('日志'),
   substoreCardStatus: 'Sub-Store'
 }
 const SiderConfig: React.FC = () => {
@@ -56,7 +57,7 @@ const SiderConfig: React.FC = () => {
   }
 
   return (
-    <SettingCard title="侧边栏设置">
+    <SettingCard title={t('侧边栏设置')}>
       {Object.keys(cardStatus).map((key, index, array) => {
         return (
           <SettingItem title={titleMap[key]} key={key} divider={index !== array.length - 1}>
@@ -67,10 +68,10 @@ const SiderConfig: React.FC = () => {
                 patchAppConfig({ [key]: v as CardStatus })
               }}
             >
-              <Radio value="col-span-2">大</Radio>
-              <Radio value="col-span-1">小</Radio>
-              <Radio value="single-row">单行</Radio>
-              <Radio value="hidden">隐藏</Radio>
+              <Radio value="col-span-2">{t('大')}</Radio>
+              <Radio value="col-span-1">{t('小')}</Radio>
+              <Radio value="single-row">{t('单行')}</Radio>
+              <Radio value="hidden">{t('隐藏')}</Radio>
             </RadioGroup>
           </SettingItem>
         )

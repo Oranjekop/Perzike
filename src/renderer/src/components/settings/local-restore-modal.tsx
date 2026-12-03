@@ -1,4 +1,12 @@
-import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button } from '@renderer/components/ui'
+import { t } from '../../../../shared/i18n'
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Button
+} from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import { localDelete, localRestore, relaunchApp } from '@renderer/utils/ipc'
 import React, { useState } from 'react'
@@ -30,10 +38,10 @@ const LocalRestoreModal: React.FC<Props> = ({ backupDir, filenames: names, onClo
       scrollBehavior="inside"
     >
       <ModalContent>
-        <ModalHeader className="flex app-drag">恢复本地备份</ModalHeader>
+        <ModalHeader className="flex app-drag">{t('恢复本地备份')}</ModalHeader>
         <ModalBody>
           {filenames.length === 0 ? (
-            <div className="flex justify-center">所选目录中没有备份文件</div>
+            <div className="flex justify-center">{t('所选目录中没有备份文件')}</div>
           ) : (
             filenames.map((filename) => (
               <div className="flex" key={filename}>
@@ -49,7 +57,7 @@ const LocalRestoreModal: React.FC<Props> = ({ backupDir, filenames: names, onClo
                       await localRestore(backupDir, filename)
                       await relaunchApp()
                     } catch (e) {
-                      notify('恢复失败', { body: `${e}`, variant: 'danger' })
+                      notify(t('恢复失败'), { body: `${e}`, variant: 'danger' })
                       setRestoring(false)
                     }
                   }}
@@ -68,12 +76,12 @@ const LocalRestoreModal: React.FC<Props> = ({ backupDir, filenames: names, onClo
                     try {
                       await localDelete(backupDir, filename)
                       setFilenames((prev) => prev.filter((name) => name !== filename))
-                      notify('删除成功', {
-                        body: `已删除备份文件：${filename}`,
+                      notify(t('删除成功'), {
+                        body: t('已删除备份文件：{0}', filename),
                         variant: 'success'
                       })
                     } catch (e) {
-                      notify('删除失败', { body: `${e}`, variant: 'danger' })
+                      notify(t('删除失败'), { body: `${e}`, variant: 'danger' })
                     } finally {
                       setDeletingFile(null)
                     }
@@ -87,7 +95,7 @@ const LocalRestoreModal: React.FC<Props> = ({ backupDir, filenames: names, onClo
         </ModalBody>
         <ModalFooter>
           <Button size="sm" onPress={onClose} isDisabled={isOperating}>
-            关闭
+            {t('关闭')}
           </Button>
         </ModalFooter>
       </ModalContent>

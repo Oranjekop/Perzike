@@ -326,12 +326,55 @@ body {
   font-weight: 500;
 }
 
+html[lang='en'] .setting-item > div:first-child {
+  height: auto;
+}
+
+html[lang='en'] .setting-item h4 {
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+html[lang='en'] .ui-tabs.w-fit .ui-tab {
+  width: auto;
+}
+
 .setting-accordion button {
   font-weight: 500;
 }
 
 .app-sidebar-grid :is(h3, h4) {
   font-weight: 600;
+}
+
+html[lang='en'] .app-sidebar-grid .ui-card-footer :is(h3, h4) {
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[lang='en'] .app-sidebar-grid > .col-span-1 .ui-card-footer :is(h3, h4) {
+  font-size: 0.8125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[lang='en'] .app-sidebar-grid > .col-span-1 {
+  min-width: 0;
+}
+
+html[lang='en'] .app-sidebar-grid > .col-span-1 > .ui-card {
+  height: 100%;
+}
+
+html[lang='en'] .app-sidebar-grid > .single-row > div {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
 }
 
 .app-sidebar-grid > div > div,

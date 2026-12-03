@@ -1,7 +1,17 @@
+import { t } from '../../../../shared/i18n'
 import React, { useState, useEffect } from 'react'
 import SettingCard from '../base/base-setting-card'
 import SettingItem from '../base/base-setting-item'
-import { Button, Input, Select, SelectItem, Switch, Tab, Tabs, Tooltip } from '@renderer/components/ui'
+import {
+  Button,
+  Input,
+  Select,
+  SelectItem,
+  Switch,
+  Tab,
+  Tabs,
+  Tooltip
+} from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import {
   copyEnv,
@@ -45,11 +55,11 @@ const AdvancedSettings: React.FC = () => {
   }, [pauseSSIDArray])
 
   return (
-    <SettingCard title="更多设置">
+    <SettingCard title={t('更多设置')}>
       <SettingItem
-        title="自动开启轻量模式"
+        title={t('自动开启轻量模式')}
         actions={
-          <Tooltip content="关闭窗口指定时间后自动进入轻量模式">
+          <Tooltip content={t('关闭窗口指定时间后自动进入轻量模式')}>
             <Button isIconOnly size="sm" variant="light">
               <IoIosHelpCircle className="text-lg" />
             </Button>
@@ -67,7 +77,7 @@ const AdvancedSettings: React.FC = () => {
       </SettingItem>
       {autoLightweight && (
         <>
-          <SettingItem title="轻量模式行为" divider>
+          <SettingItem title={t('轻量模式行为')} divider>
             <Tabs
               size="sm"
               color="primary"
@@ -79,16 +89,16 @@ const AdvancedSettings: React.FC = () => {
                 }
               }}
             >
-              <Tab key="core" title="仅保留内核" />
-              <Tab key="tray" title="仅关闭渲染进程" />
+              <Tab key="core" title={t('仅保留内核')} />
+              <Tab key="tray" title={t('仅关闭渲染进程')} />
             </Tabs>
           </SettingItem>
-          <SettingItem title="自动开启轻量模式延时" divider>
+          <SettingItem title={t('自动开启轻量模式延时')} divider>
             <Input
               size="sm"
               className="w-25"
               type="number"
-              endContent="秒"
+              endContent={t('秒')}
               value={autoLightweightDelay.toString()}
               onValueChange={async (v: string) => {
                 let num = parseInt(v)
@@ -102,7 +112,7 @@ const AdvancedSettings: React.FC = () => {
         </>
       )}
       <SettingItem
-        title="复制环境变量类型"
+        title={t('复制环境变量类型')}
         actions={envType.map((type) => (
           <Button
             key={type}
@@ -141,7 +151,7 @@ const AdvancedSettings: React.FC = () => {
           <SelectItem key="nushell">NuShell</SelectItem>
         </Select>
       </SettingItem>
-      <SettingItem title="接管 DNS 设置" divider>
+      <SettingItem title={t('接管 DNS 设置')} divider>
         <Switch
           size="sm"
           isSelected={controlDns}
@@ -156,7 +166,7 @@ const AdvancedSettings: React.FC = () => {
           }}
         />
       </SettingItem>
-      <SettingItem title="接管域名嗅探设置" divider>
+      <SettingItem title={t('接管域名嗅探设置')} divider>
         <Switch
           size="sm"
           isSelected={controlSniff}
@@ -172,9 +182,11 @@ const AdvancedSettings: React.FC = () => {
         />
       </SettingItem>
       <SettingItem
-        title="断网时停止内核"
+        title={t('断网时停止内核')}
         actions={
-          <Tooltip content="开启后，应用会在检测到网络断开时自动停止内核，并在网络恢复后自动重启内核">
+          <Tooltip
+            content={t('开启后，应用会在检测到网络断开时自动停止内核，并在网络恢复后自动重启内核')}
+          >
             <Button isIconOnly size="sm" variant="light">
               <IoIosHelpCircle className="text-lg" />
             </Button>
@@ -197,7 +209,7 @@ const AdvancedSettings: React.FC = () => {
       </SettingItem>
       {networkDetection && (
         <>
-          <SettingItem title="断网检测间隔" divider>
+          <SettingItem title={t('断网检测间隔')} divider>
             <div className="flex">
               {interval !== networkDetectionInterval && (
                 <Button
@@ -209,14 +221,14 @@ const AdvancedSettings: React.FC = () => {
                     await startNetworkDetection()
                   }}
                 >
-                  确认
+                  {t('确认')}
                 </Button>
               )}
               <Input
                 size="sm"
                 type="number"
                 className="w-25"
-                endContent="秒"
+                endContent={t('秒')}
                 value={interval.toString()}
                 min={1}
                 onValueChange={(v) => {
@@ -225,7 +237,7 @@ const AdvancedSettings: React.FC = () => {
               />
             </div>
           </SettingItem>
-          <SettingItem title="绕过检测的接口">
+          <SettingItem title={t('绕过检测的接口')}>
             {bypass.length != networkDetectionBypass.length && (
               <Button
                 size="sm"
@@ -235,14 +247,14 @@ const AdvancedSettings: React.FC = () => {
                   await startNetworkDetection()
                 }}
               >
-                确认
+                {t('确认')}
               </Button>
             )}
           </SettingItem>
           <EditableList items={bypass} onChange={(list) => setBypass(list as string[])} />
         </>
       )}
-      <SettingItem title="在特定的 WiFi SSID 下直连">
+      <SettingItem title={t('在特定的 WiFi SSID 下直连')}>
         {pauseSSIDInput.join('') !== pauseSSIDArray.join('') && (
           <Button
             size="sm"
@@ -251,7 +263,7 @@ const AdvancedSettings: React.FC = () => {
               patchAppConfig({ pauseSSID: pauseSSIDInput })
             }}
           >
-            确认
+            {t('确认')}
           </Button>
         )}
       </SettingItem>

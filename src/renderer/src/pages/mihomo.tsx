@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n'
 import { Button, Select, SelectItem, Switch } from '@renderer/components/ui'
 import BasePage from '@renderer/components/base/base-page'
 import SettingCard from '@renderer/components/base/base-setting-card'
@@ -66,7 +67,7 @@ const Mihomo: React.FC = () => {
       setTimeout(() => PubSub.publish('mihomo-core-changed'), 2000)
     } catch (e) {
       if (typeof e === 'string' && e.includes('already using latest version')) {
-        notify('已经是最新版本', { variant: 'success' })
+        notify(t('已经是最新版本'), { variant: 'success' })
       } else {
         notify(e, { variant: 'danger' })
       }
@@ -86,7 +87,7 @@ const Mihomo: React.FC = () => {
   }
 
   return (
-    <BasePage title="内核设置">
+    <BasePage title={t('内核设置')}>
       {showServiceModal && (
         <ServiceModal
           onChange={(open) => {
@@ -116,13 +117,13 @@ const Mihomo: React.FC = () => {
       )}
       <SettingCard>
         <SettingItem
-          title="内核版本"
+          title={t('内核版本')}
           actions={
             core === 'mihomo' || core === 'mihomo-alpha' ? (
               <Button
                 size="sm"
                 isIconOnly
-                title="升级内核"
+                title={t('升级内核')}
                 variant="light"
                 isLoading={upgrading}
                 isDisabled={switchingCore}
@@ -143,11 +144,13 @@ const Mihomo: React.FC = () => {
             disallowEmptySelection={true}
             onSelectionChange={(v) => handleCoreChange(v.currentKey as 'mihomo' | 'mihomo-alpha')}
           >
-            <SelectItem key="mihomo">内置稳定版</SelectItem>
-            <SelectItem key="mihomo-alpha">{switchingCore ? '正在准备内核…' : '预览版'}</SelectItem>
+            <SelectItem key="mihomo">{t('内置稳定版')}</SelectItem>
+            <SelectItem key="mihomo-alpha">
+              {switchingCore ? t('正在准备内核…') : t('预览版')}
+            </SelectItem>
           </Select>
         </SettingItem>
-        <SettingItem title="内核进程优先级" divider>
+        <SettingItem title={t('内核进程优先级')} divider>
           <Select
             classNames={{ trigger: 'data-[hovered=true]:bg-default-200' }}
             className="w-37.5"
@@ -166,18 +169,18 @@ const Mihomo: React.FC = () => {
               }
             }}
           >
-            <SelectItem key="PRIORITY_HIGHEST">实时</SelectItem>
-            <SelectItem key="PRIORITY_HIGH">高</SelectItem>
-            <SelectItem key="PRIORITY_ABOVE_NORMAL">高于正常</SelectItem>
-            <SelectItem key="PRIORITY_NORMAL">正常</SelectItem>
-            <SelectItem key="PRIORITY_BELOW_NORMAL">低于正常</SelectItem>
-            <SelectItem key="PRIORITY_LOW">低</SelectItem>
+            <SelectItem key="PRIORITY_HIGHEST">{t('实时')}</SelectItem>
+            <SelectItem key="PRIORITY_HIGH">{t('高')}</SelectItem>
+            <SelectItem key="PRIORITY_ABOVE_NORMAL">{t('高于正常')}</SelectItem>
+            <SelectItem key="PRIORITY_NORMAL">{t('正常')}</SelectItem>
+            <SelectItem key="PRIORITY_BELOW_NORMAL">{t('低于正常')}</SelectItem>
+            <SelectItem key="PRIORITY_LOW">{t('低')}</SelectItem>
           </Select>
         </SettingItem>
         {serviceReady === false && (
-          <SettingItem title="系统服务未就绪" divider>
+          <SettingItem title={t('系统服务未就绪')} divider>
             <Button size="sm" color="primary" onPress={() => setShowServiceModal(true)}>
-              修复
+              {t('修复')}
             </Button>
           </SettingItem>
         )}

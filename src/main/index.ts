@@ -9,6 +9,7 @@ import roundedIcon from '../../build/icon-rounded.png?asset'
 import icoIcon from '../../build/icon.ico?asset'
 import { createTray } from './resolve/tray'
 import { createApplicationMenu } from './resolve/menu'
+import { resolveLanguage, setLanguage } from '../shared/i18n'
 import { init } from './utils/init'
 import { join } from 'path'
 import { release as osRelease } from 'os'
@@ -277,6 +278,7 @@ app.on('will-quit', () => {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(async () => {
+  setLanguage(resolveLanguage(syncConfig.appLanguage, app.getPreferredSystemLanguages()))
   // Set app user model id for windows
   electronApp.setAppUserModelId('perzike.app')
   try {
@@ -298,6 +300,7 @@ app.whenReady().then(async () => {
     optimizer.watchWindowShortcuts(window)
   })
   const appConfig = await getAppConfig()
+  setLanguage(resolveLanguage(appConfig.appLanguage, app.getPreferredSystemLanguages()))
   nativeTheme.themeSource = appConfig.appTheme ?? 'system'
   await initMcp().catch(() => {
     void showNotification({

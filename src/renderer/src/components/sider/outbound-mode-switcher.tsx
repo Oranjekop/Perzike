@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 /* eslint-disable react/prop-types */
 import { Tabs, Tab } from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
@@ -31,7 +32,7 @@ const OutboundModeSwitcher: React.FC<Props> = (props) => {
   if (iconOnly) {
     return (
       <Tabs
-        aria-label="代理模式"
+        aria-label={t('代理模式')}
         className="app-sidebar-compact-modes"
         color="primary"
         selectedKey={mode}
@@ -41,9 +42,9 @@ const OutboundModeSwitcher: React.FC<Props> = (props) => {
         onSelectionChange={(key: Key) => onChangeMode(key as OutboundMode)}
       >
         {[
-          { key: 'rule', letter: 'R', label: '规则' },
-          { key: 'global', letter: 'G', label: '全局' },
-          { key: 'direct', letter: 'D', label: '直连' }
+          { key: 'rule', letter: 'R', label: t('规则') },
+          { key: 'global', letter: 'G', label: t('全局') },
+          { key: 'direct', letter: 'D', label: t('直连') }
         ].map((item) => (
           <Tab
             className={mode === item.key ? 'font-bold' : ''}
@@ -71,9 +72,9 @@ const OutboundModeSwitcher: React.FC<Props> = (props) => {
       }}
       onSelectionChange={(key: Key) => onChangeMode(key as OutboundMode)}
     >
-      <Tab className={`${mode === 'rule' ? 'font-bold' : ''}`} key="rule" title="规则" />
-      <Tab className={`${mode === 'global' ? 'font-bold' : ''}`} key="global" title="全局" />
-      <Tab className={`${mode === 'direct' ? 'font-bold' : ''}`} key="direct" title="直连" />
+      <Tab className={`${mode === 'rule' ? 'font-bold' : ''}`} key="rule" title={t('规则')} />
+      <Tab className={`${mode === 'global' ? 'font-bold' : ''}`} key="global" title={t('全局')} />
+      <Tab className={`${mode === 'direct' ? 'font-bold' : ''}`} key="direct" title={t('直连')} />
     </Tabs>
   )
 }

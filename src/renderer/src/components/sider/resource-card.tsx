@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import React from 'react'
@@ -34,7 +35,7 @@ const ResourceCard: React.FC<Props> = (props) => {
     return (
       <div className={`${resourceCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label="外部资源"
+          label={t('外部资源')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -83,7 +84,7 @@ const ResourceCard: React.FC<Props> = (props) => {
           <h3
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            外部资源
+            {t('外部资源')}
           </h3>
         </CardFooter>
       </Card>

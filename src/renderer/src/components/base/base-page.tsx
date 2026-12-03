@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import { Button } from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import { platform } from '@renderer/utils/init'
@@ -56,7 +57,7 @@ const BasePage = forwardRef<HTMLDivElement, Props>((props, ref) => {
               size="sm"
               className="app-nodrag"
               isIconOnly
-              title="窗口置顶"
+              title={t('窗口置顶')}
               variant="light"
               color={onTop ? 'primary' : 'default'}
               onPress={async () => {

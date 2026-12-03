@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n'
 import { useEffect, useState, useMemo } from 'react'
 import { Button, ScrollShadow, Chip, Accordion, AccordionItem } from '@renderer/components/ui'
 import { IoRefresh, IoClose, IoCheckmarkCircle } from 'react-icons/io5'
@@ -150,7 +151,7 @@ const TrayMenuApp: React.FC = () => {
       <ScrollShadow className="flex-1 overflow-y-auto">
         {visibleGroups.length === 0 ? (
           <div className="flex items-center justify-center h-full text-default-400 text-sm">
-            暂无数据
+            {t('暂无数据')}
           </div>
         ) : (
           <Accordion
@@ -183,7 +184,7 @@ const TrayMenuApp: React.FC = () => {
                       variant="light"
                       isIconOnly
                       isLoading={testingGroup === group.name}
-                      aria-label={`测试 ${group.name} 延迟`}
+                      aria-label={t('测试 {0} 延迟', group.name)}
                       onPress={() => handleTestDelay(group.name, group.testUrl)}
                       className="min-w-5 w-5 h-5"
                     >

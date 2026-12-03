@@ -1,4 +1,5 @@
 import { exec, execSync, spawn } from 'child_process'
+import { t } from '../../shared/i18n'
 import { app, dialog, nativeTheme, shell } from 'electron'
 import { readFile } from 'fs/promises'
 import path from 'path'
@@ -15,7 +16,7 @@ import { execWithElevation, startProcessWithElevation } from '../utils/elevation
 
 export function getFilePath(ext: string[]): string[] | undefined {
   return dialog.showOpenDialogSync({
-    title: '选择订阅文件',
+    title: t('选择订阅文件'),
     filters: [{ name: `${ext} file`, extensions: ext }],
     properties: ['openFile']
   })

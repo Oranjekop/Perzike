@@ -1,3 +1,4 @@
+import { shortLabel, t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter, Chip } from '@renderer/components/ui'
 import { useSortable } from '@dnd-kit/sortable'
@@ -49,7 +50,7 @@ const ProxyCard: React.FC<Props> = (props) => {
     return (
       <div className={`${proxyCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label="代理组"
+          label={t('代理组')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -113,9 +114,10 @@ const ProxyCard: React.FC<Props> = (props) => {
         </CardBody>
         <CardFooter className="pt-1">
           <h3
+            title={t('代理组')}
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            代理组
+            {proxyCardStatus === 'col-span-1' ? shortLabel('代理组') : t('代理组')}
           </h3>
         </CardFooter>
       </Card>

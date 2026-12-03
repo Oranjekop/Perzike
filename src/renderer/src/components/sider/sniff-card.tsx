@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import BorderSwitch from '@renderer/components/base/border-swtich'
@@ -48,9 +49,9 @@ const SniffCard: React.FC<Props> = (props) => {
       <div className={`${sniffCardStatus} ${!controlSniff ? 'hidden' : ''} flex justify-center`}>
         <SidebarNavButton
           control={
-            <BorderSwitch aria-label="域名嗅探" isSelected={enable} onValueChange={onChange} />
+            <BorderSwitch aria-label={t('域名嗅探')} isSelected={enable} onValueChange={onChange} />
           }
-          label="域名嗅探"
+          label={t('域名嗅探')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -105,7 +106,7 @@ const SniffCard: React.FC<Props> = (props) => {
           <h3
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            域名嗅探
+            {t('域名嗅探')}
           </h3>
         </CardFooter>
       </Card>

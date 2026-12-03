@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React, { useState } from 'react'
 import SettingCard from '../base/base-setting-card'
 import SettingItem from '../base/base-setting-item'
@@ -30,8 +31,8 @@ const EnvSetting: React.FC = () => {
   const [safePathsInput, setSafePathsInput] = useState(safePaths)
 
   return (
-    <SettingCard title="环境变量">
-      <SettingItem title="禁用系统 CA" divider>
+    <SettingCard title={t('环境变量')}>
+      <SettingItem title={t('禁用系统 CA')} divider>
         <Switch
           size="sm"
           isSelected={disableSystemCA}
@@ -40,7 +41,7 @@ const EnvSetting: React.FC = () => {
           }}
         />
       </SettingItem>
-      <SettingItem title="禁用内置 CA" divider>
+      <SettingItem title={t('禁用内置 CA')} divider>
         <Switch
           size="sm"
           isSelected={disableEmbedCA}
@@ -49,7 +50,7 @@ const EnvSetting: React.FC = () => {
           }}
         />
       </SettingItem>
-      <SettingItem title="禁用回环检测" divider>
+      <SettingItem title={t('禁用回环检测')} divider>
         <Switch
           size="sm"
           isSelected={disableLoopbackDetector}
@@ -59,7 +60,7 @@ const EnvSetting: React.FC = () => {
         />
       </SettingItem>
       {platform == 'linux' && (
-        <SettingItem title="禁用 nftables" divider>
+        <SettingItem title={t('禁用 nftables')} divider>
           <Switch
             size="sm"
             isSelected={disableNftables}
@@ -69,7 +70,7 @@ const EnvSetting: React.FC = () => {
           />
         </SettingItem>
       )}
-      <SettingItem title="可信路径">
+      <SettingItem title={t('可信路径')}>
         {safePathsInput.join('') != safePaths.join('') && (
           <Button
             size="sm"
@@ -78,7 +79,7 @@ const EnvSetting: React.FC = () => {
               handleConfigChangeWithRestart('safePaths', safePathsInput)
             }}
           >
-            确认
+            {t('确认')}
           </Button>
         )}
       </SettingItem>

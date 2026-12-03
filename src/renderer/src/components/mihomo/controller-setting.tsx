@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React, { useState } from 'react'
 import SettingCard from '../base/base-setting-card'
 import SettingItem from '../base/base-setting-item'
@@ -35,14 +36,14 @@ const ControllerSetting: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [externalControllerError, setExternalControllerError] = useState<string | null>(() => {
     const r = isValidListenAddress(externalController)
-    return r.ok ? null : (r.error ?? '格式错误')
+    return r.ok ? null : (r.error ?? t('格式错误'))
   })
 
   const upgradeUI = async (): Promise<void> => {
     try {
       setUpgrading(true)
       await mihomoUpgradeUI()
-      notify('面板更新成功', { variant: 'success' })
+      notify(t('面板更新成功'), { variant: 'success' })
     } catch (e) {
       notify(e, { variant: 'danger' })
     } finally {
@@ -64,8 +65,8 @@ const ControllerSetting: React.FC = () => {
   }
 
   return (
-    <SettingCard title="外部控制器">
-      <SettingItem title="监听地址" divider={externalController !== ''}>
+    <SettingCard title={t('外部控制器')}>
+      <SettingItem title={t('监听地址')} divider={externalController !== ''}>
         <div className="flex">
           {externalControllerInput != externalController && !externalControllerError && (
             <Button
@@ -79,7 +80,7 @@ const ControllerSetting: React.FC = () => {
                 })
               }}
             >
-              确认
+              {t('确认')}
             </Button>
           )}
           <Tooltip
@@ -97,7 +98,7 @@ const ControllerSetting: React.FC = () => {
               onValueChange={(v) => {
                 setExternalControllerInput(v)
                 const r = isValidListenAddress(v)
-                setExternalControllerError(r.ok ? null : (r.error ?? '格式错误'))
+                setExternalControllerError(r.ok ? null : (r.error ?? t('格式错误')))
               }}
             />
           </Tooltip>
@@ -106,12 +107,12 @@ const ControllerSetting: React.FC = () => {
       {externalController && externalController !== '' && (
         <>
           <SettingItem
-            title="访问密钥"
+            title={t('访问密钥')}
             actions={
               <Button
                 size="sm"
                 isIconOnly
-                title="生成密钥"
+                title={t('生成密钥')}
                 variant="light"
                 onPress={() => setSecretInput(generateRandomString(32))}
               >
@@ -130,7 +131,7 @@ const ControllerSetting: React.FC = () => {
                     onChangeNeedRestart({ secret: secretInput })
                   }}
                 >
-                  确认
+                  {t('确认')}
                 </Button>
               )}
               <Input
@@ -155,7 +156,7 @@ const ControllerSetting: React.FC = () => {
               />
             </div>
           </SettingItem>
-          <SettingItem title="启用控制器面板" divider>
+          <SettingItem title={t('启用控制器面板')} divider>
             <Switch
               size="sm"
               isSelected={enableExternalUi}
@@ -169,13 +170,13 @@ const ControllerSetting: React.FC = () => {
           </SettingItem>
           {enableExternalUi && (
             <SettingItem
-              title="控制器面板"
+              title={t('控制器面板')}
               actions={
                 <>
                   <Button
                     size="sm"
                     isIconOnly
-                    title="更新面板"
+                    title={t('更新面板')}
                     variant="light"
                     isLoading={upgrading}
                     onPress={upgradeUI}
@@ -183,7 +184,7 @@ const ControllerSetting: React.FC = () => {
                     <IoMdCloudDownload className="text-lg" />
                   </Button>
                   <Button
-                    title="在浏览器中打开"
+                    title={t('在浏览器中打开')}
                     isIconOnly
                     size="sm"
                     className="app-nodrag"
@@ -235,7 +236,7 @@ const ControllerSetting: React.FC = () => {
                       })
                     }}
                   >
-                    确认
+                    {t('确认')}
                   </Button>
                 )}
                 <Select
@@ -267,9 +268,9 @@ const ControllerSetting: React.FC = () => {
               </div>
             </SettingItem>
           )}
-          <SettingItem title="CORS 配置"></SettingItem>
+          <SettingItem title={t('CORS 配置')}></SettingItem>
           <div className="flex flex-col space-y-2 mt-2"></div>
-          <SettingItem title="允许私有网络访问">
+          <SettingItem title={t('允许私有网络访问')}>
             <Switch
               size="sm"
               isSelected={allowPrivateNetwork}
@@ -284,7 +285,7 @@ const ControllerSetting: React.FC = () => {
             />
           </SettingItem>
           <div className="mt-1"></div>
-          <SettingItem title="允许的来源">
+          <SettingItem title={t('允许的来源')}>
             {allowOriginsInput.join(',') != initialAllowOrigins.join(',') && (
               <Button
                 size="sm"
@@ -299,7 +300,7 @@ const ControllerSetting: React.FC = () => {
                   })
                 }}
               >
-                确认
+                {t('确认')}
               </Button>
             )}
           </SettingItem>

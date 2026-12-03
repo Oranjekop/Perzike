@@ -1,3 +1,4 @@
+import { shortLabel, t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import { calcTraffic } from '@renderer/utils/calc'
@@ -63,7 +64,7 @@ const MihomoCoreCard: React.FC<Props> = (props) => {
     return (
       <div className={`${mihomoCoreCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label="内核设置"
+          label={t('内核设置')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -132,7 +133,7 @@ const MihomoCoreCard: React.FC<Props> = (props) => {
             <div
               className={`flex justify-between w-full text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
             >
-              <h4>内核设置</h4>
+              <h4>{t('内核设置')}</h4>
               <h4>{calcTraffic(mem)}</h4>
             </div>
           </CardFooter>
@@ -161,9 +162,10 @@ const MihomoCoreCard: React.FC<Props> = (props) => {
           </CardBody>
           <CardFooter className="pt-1">
             <h3
+              title={t('内核设置')}
               className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
             >
-              内核设置
+              {shortLabel('内核设置')}
             </h3>
           </CardFooter>
         </Card>

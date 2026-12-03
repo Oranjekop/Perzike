@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n'
 import { useTheme } from 'next-themes'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavigateFunction, useLocation, useNavigate, useRoutes } from 'react-router-dom'
@@ -285,8 +286,8 @@ const App: React.FC = () => {
       setShowOverrideInstallConfirm(true)
     }
     const handleTunStartFailed = (): void => {
-      notify('TUN 启动失败', {
-        body: 'TUN 启动失败，已自动禁用。如需使用请授予内核权限。',
+      notify(t('TUN 启动失败'), {
+        body: t('TUN 启动失败，已自动禁用。如需使用请授予内核权限。'),
         variant: 'danger'
       })
     }
@@ -349,18 +350,18 @@ const App: React.FC = () => {
     >
       {showQuitConfirm && (
         <ConfirmModal
-          title="确定要退出 Perzike 吗？"
+          title={t('确定要退出 Perzike 吗？')}
           description={
             <div>
               <p></p>
-              <p className="text-sm text-gray-500 mt-2">退出后代理功能将停止工作</p>
+              <p className="text-sm text-gray-500 mt-2">{t('退出后代理功能将停止工作')}</p>
               <p className="text-sm text-gray-400 mt-1">
-                快按两次或长按 {platform === 'darwin' ? '⌘Q' : 'Ctrl+Q'} 可直接退出
+                {t('快按两次或长按')} {platform === 'darwin' ? '⌘Q' : 'Ctrl+Q'} {t('可直接退出')}
               </p>
             </div>
           }
-          confirmText="退出"
-          cancelText="取消"
+          confirmText={t('退出')}
+          cancelText={t('取消')}
           onChange={(open) => {
             if (!open) {
               handleQuitConfirm(false)
@@ -371,20 +372,24 @@ const App: React.FC = () => {
       )}
       {showProfileInstallConfirm && profileInstallData && (
         <ConfirmModal
-          title="确定要导入订阅配置吗？"
+          title={t('确定要导入订阅配置吗？')}
           description={
             <div>
               <p className="text-sm text-gray-600 mb-2">
-                名称：{profileInstallData.name || '未命名'}
+                {t('名称：')}
+                {profileInstallData.name || t('未命名')}
               </p>
-              <p className="text-sm text-gray-600 mb-2">链接：{profileInstallData.url}</p>
+              <p className="text-sm text-gray-600 mb-2">
+                {t('链接：')}
+                {profileInstallData.url}
+              </p>
               <p className="text-sm text-orange-500 mt-2">
-                请确保订阅配置来源可信，恶意配置可能影响您的网络安全
+                {t('请确保订阅配置来源可信，恶意配置可能影响您的网络安全')}
               </p>
             </div>
           }
-          confirmText="导入"
-          cancelText="取消"
+          confirmText={t('导入')}
+          cancelText={t('取消')}
           onChange={(open) => {
             if (!open) {
               handleProfileInstallConfirm(false)
@@ -396,20 +401,24 @@ const App: React.FC = () => {
       )}
       {showOverrideInstallConfirm && overrideInstallData && (
         <ConfirmModal
-          title="确定要导入覆写文件吗？"
+          title={t('确定要导入覆写文件吗？')}
           description={
             <div>
               <p className="text-sm text-gray-600 mb-2">
-                名称：{overrideInstallData.name || '未命名'}
+                {t('名称：')}
+                {overrideInstallData.name || t('未命名')}
               </p>
-              <p className="text-sm text-gray-600 mb-2">链接：{overrideInstallData.url}</p>
+              <p className="text-sm text-gray-600 mb-2">
+                {t('链接：')}
+                {overrideInstallData.url}
+              </p>
               <p className="text-sm text-orange-500 mt-2">
-                请确保覆写文件来源可信，恶意覆写文件可能影响您的网络安全
+                {t('请确保覆写文件来源可信，恶意覆写文件可能影响您的网络安全')}
               </p>
             </div>
           }
-          confirmText="导入"
-          cancelText="取消"
+          confirmText={t('导入')}
+          cancelText={t('取消')}
           onChange={(open) => {
             if (!open) {
               handleOverrideInstallConfirm(false)
@@ -469,7 +478,7 @@ const App: React.FC = () => {
                 {latest && latest.version && <UpdaterButton iconOnly={true} latest={latest} />}
                 <OutboundModeSwitcher iconOnly />
                 <SidebarNavButton
-                  label="设置"
+                  label={t('设置')}
                   className="app-nodrag"
                   color={location.pathname.includes('/settings') ? 'primary' : 'default'}
                   variant={location.pathname.includes('/settings') ? 'solid' : 'light'}

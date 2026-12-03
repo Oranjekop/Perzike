@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   Button,
   Card,
@@ -81,21 +82,21 @@ const ProfileItem: React.FC<Props> = (props) => {
     const list = [
       {
         key: 'edit-info',
-        label: '编辑信息',
+        label: t('编辑信息'),
         showDivider: false,
         color: 'default',
         className: ''
       } as MenuItem,
       {
         key: 'edit-file',
-        label: '编辑文件',
+        label: t('编辑文件'),
         showDivider: false,
         color: 'default',
         className: ''
       } as MenuItem,
       {
         key: 'open-file',
-        label: '打开文件',
+        label: t('打开文件'),
         showDivider: !(info.type === 'remote' && info.url),
         color: 'default',
         className: ''
@@ -104,7 +105,7 @@ const ProfileItem: React.FC<Props> = (props) => {
         ? [
             {
               key: 'qrcode',
-              label: '二维码',
+              label: t('二维码'),
               showDivider: true,
               color: 'default',
               className: ''
@@ -113,7 +114,7 @@ const ProfileItem: React.FC<Props> = (props) => {
         : []),
       {
         key: 'delete',
-        label: '删除',
+        label: t('删除'),
         showDivider: false,
         color: 'danger',
         className: 'text-danger'
@@ -122,7 +123,7 @@ const ProfileItem: React.FC<Props> = (props) => {
     if (info.home) {
       list.unshift({
         key: 'home',
-        label: '主页',
+        label: t('主页'),
         showDivider: false,
         color: 'default',
         className: ''
@@ -199,18 +200,14 @@ const ProfileItem: React.FC<Props> = (props) => {
         />
       )}
       {showQrCode && info.url && (
-        <QRCodeModal
-          title={info.name}
-          url={info.url}
-          onClose={() => setShowQrCode(false)}
-        />
+        <QRCodeModal title={info.name} url={info.url} onClose={() => setShowQrCode(false)} />
       )}
       {confirmOpen && (
         <ConfirmModal
           onChange={setConfirmOpen}
-          title="确认删除配置？"
-          confirmText="确认删除"
-          cancelText="取消"
+          title={t('确认删除配置？')}
+          confirmText={t('确认删除')}
+          cancelText={t('取消')}
           onConfirm={() => {
             removeProfileItem(info.id)
             mutateProfileConfig()
@@ -300,7 +297,7 @@ const ProfileItem: React.FC<Props> = (props) => {
                       await patchAppConfig({ profileDisplayDate: 'update' })
                     }}
                   >
-                    {extra.expire ? dayjs.unix(extra.expire).format('YYYY-MM-DD') : '长期有效'}
+                    {extra.expire ? dayjs.unix(extra.expire).format('YYYY-MM-DD') : t('长期有效')}
                   </Button>
                 ) : (
                   <Button
@@ -327,7 +324,7 @@ const ProfileItem: React.FC<Props> = (props) => {
                   variant="bordered"
                   className={`${isCurrent ? 'text-primary-foreground border-primary-foreground' : 'border-primary text-primary'}`}
                 >
-                  远程
+                  {t('远程')}
                 </Chip>
                 <small>{dayjs(info.updated).fromNow()}</small>
               </div>
@@ -341,7 +338,7 @@ const ProfileItem: React.FC<Props> = (props) => {
                   variant="bordered"
                   className={`${isCurrent ? 'text-primary-foreground border-primary-foreground' : 'border-primary text-primary'}`}
                 >
-                  本地
+                  {t('本地')}
                 </Chip>
               </div>
             )}

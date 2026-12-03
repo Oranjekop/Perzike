@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   Modal,
   ModalContent,
@@ -63,9 +64,9 @@ const ProxySettingModal: React.FC<Props> = (props) => {
       scrollBehavior="inside"
     >
       <ModalContent className="flag-emoji">
-        <ModalHeader className="flex pb-0">代理组设置</ModalHeader>
+        <ModalHeader className="flex pb-0">{t('代理组设置')}</ModalHeader>
         <ModalBody className="py-2 gap-1">
-          <SettingItem title="代理组显示模式" divider>
+          <SettingItem title={t('代理组显示模式')} divider>
             <Tabs
               size="sm"
               color="primary"
@@ -76,11 +77,11 @@ const ProxySettingModal: React.FC<Props> = (props) => {
                 })
               }}
             >
-              <Tab key="list" title="列表" />
-              <Tab key="card" title="卡片" />
+              <Tab key="list" title={t('列表')} />
+              <Tab key="card" title={t('卡片')} />
             </Tabs>
           </SettingItem>
-          <SettingItem title="代理节点展示列数" divider>
+          <SettingItem title={t('代理节点展示列数')} divider>
             <Select
               classNames={{ trigger: 'data-[hovered=true]:bg-default-200' }}
               className="w-37.5"
@@ -91,14 +92,14 @@ const ProxySettingModal: React.FC<Props> = (props) => {
                 await patchAppConfig({ proxyCols: v.currentKey as 'auto' | '1' | '2' | '3' | '4' })
               }}
             >
-              <SelectItem key="auto">自动</SelectItem>
-              <SelectItem key="1">一列</SelectItem>
-              <SelectItem key="2">两列</SelectItem>
-              <SelectItem key="3">三列</SelectItem>
-              <SelectItem key="4">四列</SelectItem>
+              <SelectItem key="auto">{t('自动')}</SelectItem>
+              <SelectItem key="1">{t('一列')}</SelectItem>
+              <SelectItem key="2">{t('两列')}</SelectItem>
+              <SelectItem key="3">{t('三列')}</SelectItem>
+              <SelectItem key="4">{t('四列')}</SelectItem>
             </Select>
           </SettingItem>
-          <SettingItem title="节点排序方式" divider>
+          <SettingItem title={t('节点排序方式')} divider>
             <Tabs
               size="sm"
               color="primary"
@@ -109,12 +110,12 @@ const ProxySettingModal: React.FC<Props> = (props) => {
                 })
               }}
             >
-              <Tab key="default" title="默认" />
-              <Tab key="delay" title="延迟" />
-              <Tab key="name" title="名称" />
+              <Tab key="default" title={t('默认')} />
+              <Tab key="delay" title={t('延迟')} />
+              <Tab key="name" title={t('名称')} />
             </Tabs>
           </SettingItem>
-          <SettingItem title="代理组详细信息" divider>
+          <SettingItem title={t('代理组详细信息')} divider>
             <Tabs
               size="sm"
               color="primary"
@@ -125,12 +126,12 @@ const ProxySettingModal: React.FC<Props> = (props) => {
                 })
               }}
             >
-              <Tab key="hidden" title="隐藏" />
-              <Tab key="single" title="单行" />
-              <Tab key="double" title="双行" />
+              <Tab key="hidden" title={t('隐藏')} />
+              <Tab key="single" title={t('单行')} />
+              <Tab key="double" title={t('双行')} />
             </Tabs>
           </SettingItem>
-          <SettingItem title="代理节点详细信息" divider>
+          <SettingItem title={t('代理节点详细信息')} divider>
             <Tabs
               size="sm"
               color="primary"
@@ -141,12 +142,12 @@ const ProxySettingModal: React.FC<Props> = (props) => {
                 })
               }}
             >
-              <Tab key="hidden" title="隐藏" />
-              <Tab key="single" title="单行" />
-              <Tab key="double" title="双行" />
+              <Tab key="hidden" title={t('隐藏')} />
+              <Tab key="single" title={t('单行')} />
+              <Tab key="double" title={t('双行')} />
             </Tabs>
           </SettingItem>
-          <SettingItem title="切换节点时断开连接" divider>
+          <SettingItem title={t('切换节点时断开连接')} divider>
             <Switch
               size="sm"
               isSelected={autoCloseConnection}
@@ -156,7 +157,7 @@ const ProxySettingModal: React.FC<Props> = (props) => {
             />
           </SettingItem>
           {autoCloseConnection && (
-            <SettingItem title="打断模式" divider>
+            <SettingItem title={t('打断模式')} divider>
               <Tabs
                 size="sm"
                 color="primary"
@@ -167,12 +168,12 @@ const ProxySettingModal: React.FC<Props> = (props) => {
                   })
                 }}
               >
-                <Tab key="all" title="所有连接" />
-                <Tab key="group" title="仅当前组" />
+                <Tab key="all" title={t('所有连接')} />
+                <Tab key="group" title={t('仅当前组')} />
               </Tabs>
             </SettingItem>
           )}
-          <SettingItem title="按模式显示 GLOBAL" divider>
+          <SettingItem title={t('按模式显示 GLOBAL')} divider>
             <Switch
               size="sm"
               isSelected={showGlobalByMode}
@@ -181,19 +182,19 @@ const ProxySettingModal: React.FC<Props> = (props) => {
               }}
             />
           </SettingItem>
-          <SettingItem title="延迟测试地址" divider>
+          <SettingItem title={t('延迟测试地址')} divider>
             <Input
               size="sm"
               className="w-[60%]"
               value={url}
-              placeholder="默认 https://www.gstatic.com/generate_204"
+              placeholder={t('默认 https://www.gstatic.com/generate_204')}
               onValueChange={(v) => {
                 setUrl(v)
                 setUrlDebounce(v)
               }}
             />
           </SettingItem>
-          <SettingItem title="测试地址来源" divider>
+          <SettingItem title={t('测试地址来源')} divider>
             <Tabs
               size="sm"
               color="primary"
@@ -204,29 +205,29 @@ const ProxySettingModal: React.FC<Props> = (props) => {
                 })
               }}
             >
-              <Tab key="group" title="使用组配置" />
-              <Tab key="global" title="使用统一地址" />
+              <Tab key="group" title={t('使用组配置')} />
+              <Tab key="global" title={t('使用统一地址')} />
             </Tabs>
           </SettingItem>
-          <SettingItem title="延迟测试并发数量" divider>
+          <SettingItem title={t('延迟测试并发数量')} divider>
             <Input
               type="number"
               size="sm"
               className="w-25"
               value={delayTestConcurrency?.toString()}
-              placeholder="默认 50"
+              placeholder={t('默认 50')}
               onValueChange={(v) => {
                 patchAppConfig({ delayTestConcurrency: parseInt(v) })
               }}
             />
           </SettingItem>
-          <SettingItem title="延迟测试超时时间">
+          <SettingItem title={t('延迟测试超时时间')}>
             <Input
               type="number"
               size="sm"
               className="w-25"
               value={delayTestTimeout?.toString()}
-              placeholder="默认 5000"
+              placeholder={t('默认 5000')}
               onValueChange={(v) => {
                 patchAppConfig({ delayTestTimeout: parseInt(v) })
               }}
@@ -235,7 +236,7 @@ const ProxySettingModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter>
           <Button size="sm" onPress={onClose}>
-            关闭
+            {t('关闭')}
           </Button>
         </ModalFooter>
       </ModalContent>

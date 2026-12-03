@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n'
 import BasePage from '@renderer/components/base/base-page'
 import LogItem from '@renderer/components/logs/log-item'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
@@ -136,19 +137,19 @@ const Logs: React.FC = () => {
   }, [maxLogEntries])
 
   return (
-    <BasePage title="实时日志" contentClassName="overflow-y-hidden">
+    <BasePage title={t('实时日志')} contentClassName="overflow-y-hidden">
       <div className="flex h-full min-h-0 flex-col">
         <div className="sticky top-0 z-40">
           <div className="flex w-full items-center gap-2 p-2">
             <Input
               size="sm"
               value={filter}
-              placeholder="筛选过滤"
+              placeholder={t('筛选过滤')}
               isClearable
               onValueChange={setFilter}
             />
             <Select
-              aria-label="日志等级过滤"
+              aria-label={t('日志等级过滤')}
               className="w-24 shrink-0"
               classNames={{ trigger: 'data-[hovered=true]:bg-default-200' }}
               size="sm"
@@ -166,11 +167,11 @@ const Logs: React.FC = () => {
                 }
               }}
             >
-              <SelectItem key="silent">静默</SelectItem>
-              <SelectItem key="error">错误</SelectItem>
-              <SelectItem key="warning">警告</SelectItem>
-              <SelectItem key="info">信息</SelectItem>
-              <SelectItem key="debug">调试</SelectItem>
+              <SelectItem key="silent">{t('静默')}</SelectItem>
+              <SelectItem key="error">{t('错误')}</SelectItem>
+              <SelectItem key="warning">{t('警告')}</SelectItem>
+              <SelectItem key="info">{t('信息')}</SelectItem>
+              <SelectItem key="debug">{t('调试')}</SelectItem>
             </Select>
             <Button
               size="sm"

@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n'
 import { Button } from '@renderer/components/ui'
 import BasePage from '@renderer/components/base/base-page'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
@@ -38,7 +39,7 @@ const SubStore: React.FC = () => {
         header={
           <div className="flex gap-2">
             <Button
-              title="检查更新"
+              title={t('检查更新')}
               isIconOnly
               size="sm"
               className="app-nodrag"
@@ -46,7 +47,7 @@ const SubStore: React.FC = () => {
               isLoading={isUpdating}
               onPress={async () => {
                 try {
-                  notify('Sub-Store 更新中...', { id: 'substore-update' })
+                  notify(t('Sub-Store 更新中...'), { id: 'substore-update' })
                   setIsUpdating(true)
                   await downloadSubStore()
                   await stopSubStoreBackendServer()
@@ -56,9 +57,9 @@ const SubStore: React.FC = () => {
                   await stopSubStoreFrontendServer()
                   await startSubStoreFrontendServer()
                   await getPort()
-                  notify('Sub-Store 更新完成', { id: 'substore-update', variant: 'success' })
+                  notify(t('Sub-Store 更新完成'), { id: 'substore-update', variant: 'success' })
                 } catch (e) {
-                  notify(`Sub-Store 更新失败：${e}`, {
+                  notify(t('Sub-Store 更新失败：{0}', e), {
                     id: 'substore-update',
                     variant: 'danger'
                   })
@@ -70,7 +71,7 @@ const SubStore: React.FC = () => {
               <IoMdCloudDownload className="text-lg" />
             </Button>
             <Button
-              title="在浏览器中打开"
+              title={t('在浏览器中打开')}
               isIconOnly
               size="sm"
               className="app-nodrag"

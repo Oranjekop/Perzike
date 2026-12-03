@@ -172,8 +172,16 @@
     border-radius: 8px;
   }
   .ui-select-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 14px;
     font-weight: 400;
+  }
+  .ui-select-indicator {
+    flex: none;
   }
   .ui-popover {
     padding: 4px;
@@ -195,6 +203,10 @@
     border-radius: 8px;
     font-size: 14px;
     gap: 8px;
+  }
+  .ui-list-item .label {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .ui-list-item[data-focused='true'],
   .ui-list-item[data-hovered='true'] {

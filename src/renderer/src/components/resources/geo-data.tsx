@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import { Button, Input, Switch, Tab, Tabs } from '@renderer/components/ui'
 import SettingCard from '@renderer/components/base/base-setting-card'
 import SettingItem from '@renderer/components/base/base-setting-item'
@@ -40,7 +41,7 @@ const GeoData: React.FC = () => {
 
   return (
     <SettingCard>
-      <SettingItem title="GeoIP 数据库" divider>
+      <SettingItem title={t('GeoIP 数据库')} divider>
         <div className="flex w-[70%]">
           {geoipInput !== geoxUrl.geoip && (
             <Button
@@ -51,13 +52,13 @@ const GeoData: React.FC = () => {
                 patchControledMihomoConfig({ 'geox-url': { ...geoxUrl, geoip: geoipInput } })
               }}
             >
-              确认
+              {t('确认')}
             </Button>
           )}
           <Input size="sm" value={geoipInput} onValueChange={setGeoIpInput} />
         </div>
       </SettingItem>
-      <SettingItem title="GeoSite 数据库" divider>
+      <SettingItem title={t('GeoSite 数据库')} divider>
         <div className="flex w-[70%]">
           {geositeInput !== geoxUrl.geosite && (
             <Button
@@ -68,13 +69,13 @@ const GeoData: React.FC = () => {
                 patchControledMihomoConfig({ 'geox-url': { ...geoxUrl, geosite: geositeInput } })
               }}
             >
-              确认
+              {t('确认')}
             </Button>
           )}
           <Input size="sm" value={geositeInput} onValueChange={setGeositeInput} />
         </div>
       </SettingItem>
-      <SettingItem title="MMDB 数据库" divider>
+      <SettingItem title={t('MMDB 数据库')} divider>
         <div className="flex w-[70%]">
           {mmdbInput !== geoxUrl.mmdb && (
             <Button
@@ -85,13 +86,13 @@ const GeoData: React.FC = () => {
                 patchControledMihomoConfig({ 'geox-url': { ...geoxUrl, mmdb: mmdbInput } })
               }}
             >
-              确认
+              {t('确认')}
             </Button>
           )}
           <Input size="sm" value={mmdbInput} onValueChange={setMmdbInput} />
         </div>
       </SettingItem>
-      <SettingItem title="ASN 数据库" divider>
+      <SettingItem title={t('ASN 数据库')} divider>
         <div className="flex w-[70%]">
           {asnInput !== geoxUrl.asn && (
             <Button
@@ -102,13 +103,13 @@ const GeoData: React.FC = () => {
                 patchControledMihomoConfig({ 'geox-url': { ...geoxUrl, asn: asnInput } })
               }}
             >
-              确认
+              {t('确认')}
             </Button>
           )}
           <Input size="sm" value={asnInput} onValueChange={setAsnInput} />
         </div>
       </SettingItem>
-      <SettingItem title="GeoIP 数据模式" divider>
+      <SettingItem title={t('GeoIP 数据模式')} divider>
         <Tabs
           size="sm"
           color="primary"
@@ -122,7 +123,7 @@ const GeoData: React.FC = () => {
         </Tabs>
       </SettingItem>
       <SettingItem
-        title="自动更新 Geo 数据库"
+        title={t('自动更新 Geo 数据库')}
         actions={
           <Button
             size="sm"
@@ -132,7 +133,7 @@ const GeoData: React.FC = () => {
               setUpdating(true)
               try {
                 await mihomoUpgradeGeo()
-                notify('Geo 数据库更新成功', { variant: 'success' })
+                notify(t('Geo 数据库更新成功'), { variant: 'success' })
               } catch (e) {
                 notify(e, { variant: 'danger' })
               } finally {
@@ -154,7 +155,7 @@ const GeoData: React.FC = () => {
         />
       </SettingItem>
       {geoAutoUpdate && (
-        <SettingItem title="更新间隔(小时)">
+        <SettingItem title={t('更新间隔(小时)')}>
           <Input
             size="sm"
             type="number"

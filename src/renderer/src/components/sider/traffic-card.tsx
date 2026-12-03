@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
@@ -31,7 +32,7 @@ const TrafficCard: React.FC<Props> = ({ iconOnly }) => {
     return (
       <div className={`${trafficCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label="流量统计"
+          label={t('流量统计')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -78,7 +79,7 @@ const TrafficCard: React.FC<Props> = ({ iconOnly }) => {
           <h3
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            流量统计
+            {t('流量统计')}
           </h3>
         </CardFooter>
       </Card>

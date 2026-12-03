@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n'
 import { app, Menu, shell, dialog } from 'electron'
 import { mainWindow } from '..'
 import { getAppConfig } from '../config'
@@ -17,34 +18,34 @@ export async function createApplicationMenu(): Promise<void> {
       label: app.getName(),
       submenu: [
         {
-          label: '关于 ' + app.getName(),
+          label: t('关于 ') + app.getName(),
           role: 'about'
         },
         { type: 'separator' },
         {
-          label: '隐藏' + app.getName(),
+          label: t('隐藏 {0}', app.getName()),
           accelerator: 'Command+H',
           role: 'hide'
         },
         {
-          label: '隐藏其他',
+          label: t('隐藏其他'),
           accelerator: 'Command+Alt+H',
           role: 'hideOthers'
         },
         {
-          label: '显示全部',
+          label: t('显示全部'),
           role: 'unhide'
         },
         { type: 'separator' },
         {
-          label: '保留内核退出',
+          label: t('保留内核退出'),
           accelerator: quitWithoutCoreShortcut,
           click: () => {
             quitWithoutCore()
           }
         },
         {
-          label: '重启应用',
+          label: t('重启应用'),
           accelerator: restartAppShortcut,
           click: () => {
             app.relaunch()
@@ -52,7 +53,7 @@ export async function createApplicationMenu(): Promise<void> {
           }
         },
         {
-          label: '退出应用',
+          label: t('退出应用'),
           accelerator: 'Command+Q',
           click: () => {
             app.quit()
@@ -61,73 +62,73 @@ export async function createApplicationMenu(): Promise<void> {
       ]
     },
     {
-      label: '编辑',
+      label: t('编辑'),
       submenu: [
         {
-          label: '撤销',
+          label: t('撤销'),
           accelerator: 'CmdOrCtrl+Z',
           role: 'undo'
         },
         {
-          label: '重做',
+          label: t('重做'),
           accelerator: 'Shift+CmdOrCtrl+Z',
           role: 'redo'
         },
         { type: 'separator' },
         {
-          label: '剪切',
+          label: t('剪切'),
           accelerator: 'CmdOrCtrl+X',
           role: 'cut'
         },
         {
-          label: '复制',
+          label: t('复制'),
           accelerator: 'CmdOrCtrl+C',
           role: 'copy'
         },
         {
-          label: '粘贴',
+          label: t('粘贴'),
           accelerator: 'CmdOrCtrl+V',
           role: 'paste'
         },
         {
-          label: '删除',
+          label: t('删除'),
           accelerator: 'CmdOrCtrl+Backspace',
           role: 'delete'
         },
         {
-          label: '全选',
+          label: t('全选'),
           accelerator: 'CmdOrCtrl+A',
           role: 'selectAll'
         }
       ]
     },
     {
-      label: '工具',
+      label: t('工具'),
       submenu: [
         {
-          label: '打开目录',
+          label: t('打开目录'),
           submenu: [
             {
-              label: '应用目录',
+              label: t('应用目录'),
               click: () => shell.openPath(dataDir())
             },
             {
-              label: '工作目录',
+              label: t('工作目录'),
               click: () => shell.openPath(mihomoWorkDir())
             },
             {
-              label: '内核目录',
+              label: t('内核目录'),
               click: () => shell.openPath(mihomoCoreDir())
             },
             {
-              label: '日志目录',
+              label: t('日志目录'),
               click: () => shell.openPath(logDir())
             }
           ]
         },
         { type: 'separator' },
         {
-          label: '重新加载',
+          label: t('重新加载'),
           accelerator: 'CmdOrCtrl+R',
           click: () => {
             if (mainWindow) {
@@ -136,7 +137,7 @@ export async function createApplicationMenu(): Promise<void> {
           }
         },
         {
-          label: '开发者工具',
+          label: t('开发者工具'),
           click: () => {
             if (mainWindow) {
               mainWindow.webContents.toggleDevTools()
@@ -146,50 +147,50 @@ export async function createApplicationMenu(): Promise<void> {
       ]
     },
     {
-      label: '窗口',
+      label: t('窗口'),
       submenu: [
         {
-          label: '最小化',
+          label: t('最小化'),
           accelerator: 'CmdOrCtrl+M',
           role: 'minimize'
         },
         {
-          label: '关闭',
+          label: t('关闭'),
           accelerator: 'CmdOrCtrl+W',
           role: 'close'
         },
         { type: 'separator' },
         {
-          label: '前置所有窗口',
+          label: t('前置所有窗口'),
           role: 'front'
         }
       ]
     },
     {
-      label: '帮助',
+      label: t('帮助'),
       submenu: [
         {
-          label: '了解更多',
+          label: t('了解更多'),
           click: () => {
             shell.openExternal('https://github.com/Oranjekop/Perzike')
           }
         },
         {
-          label: '报告问题',
+          label: t('报告问题'),
           click: () => {
             shell.openExternal('https://github.com/Oranjekop/Perzike/issues')
           }
         },
         { type: 'separator' },
         {
-          label: '关于',
+          label: t('关于'),
           click: () => {
             dialog.showMessageBox(mainWindow!, {
               type: 'info',
-              title: '关于 Perzike',
+              title: t('关于 Perzike'),
               message: 'Perzike',
-              detail: `版本：${app.getVersion()}\n一个基于 Electron 的代理工具`,
-              buttons: ['确定']
+              detail: t('版本：{0}\n一个基于 Electron 的代理工具', app.getVersion()),
+              buttons: [t('确定')]
             })
           }
         }

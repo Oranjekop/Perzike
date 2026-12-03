@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter, Chip } from '@renderer/components/ui'
 import { MdOutlineAltRoute } from 'react-icons/md'
@@ -36,7 +37,7 @@ const RuleCard: React.FC<Props> = (props) => {
     return (
       <div className={`${ruleCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label="规则"
+          label={t('规则')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -103,7 +104,7 @@ const RuleCard: React.FC<Props> = (props) => {
           <h3
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            规则
+            {t('规则')}
           </h3>
         </CardFooter>
       </Card>

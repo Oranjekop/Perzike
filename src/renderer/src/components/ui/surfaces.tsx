@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React, { createContext, forwardRef, useContext, useId, useState } from 'react'
 import * as Hero from '@heroui/react'
 import { usePress } from 'react-aria'
@@ -178,7 +179,7 @@ export function Progress({
   value = 0,
   classNames = {},
   className,
-  'aria-label': label = '进度'
+  'aria-label': label = t('进度')
 }: {
   value?: number
   className?: string
@@ -364,7 +365,7 @@ export function Snippet({
         size={size}
         isIconOnly
         variant="light"
-        aria-label="复制"
+        aria-label={t('复制')}
         onPress={async () => {
           await navigator.clipboard.writeText(String(children ?? ''))
           setCopied(true)
@@ -407,7 +408,7 @@ export function Pagination({
         {showControls && (
           <Hero.Pagination.Item>
             <Hero.Pagination.Previous
-              aria-label="上一页"
+              aria-label={t('上一页')}
               isDisabled={page <= 1}
               onPress={() => onChange(page - 1)}
             >
@@ -430,7 +431,7 @@ export function Pagination({
         {showControls && (
           <Hero.Pagination.Item>
             <Hero.Pagination.Next
-              aria-label="下一页"
+              aria-label={t('下一页')}
               isDisabled={page >= total}
               onPress={() => onChange(page + 1)}
             >

@@ -1,7 +1,17 @@
+import { t } from '../../../shared/i18n'
 import BasePage from '@renderer/components/base/base-page'
 import { mihomoCloseConnections, mihomoCloseConnection } from '@renderer/utils/ipc'
 import React, { Key, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Badge, Button, Divider, Input, Select, SelectItem, Tab, Tabs } from '@renderer/components/ui'
+import {
+  Badge,
+  Button,
+  Divider,
+  Input,
+  Select,
+  SelectItem,
+  Tab,
+  Tabs
+} from '@renderer/components/ui'
 import { calcTraffic } from '@renderer/utils/calc'
 import ConnectionItem from '@renderer/components/connections/connection-item'
 import { Virtuoso } from 'react-virtuoso'
@@ -503,7 +513,7 @@ const Connections: React.FC = () => {
 
   return (
     <BasePage
-      title="连接"
+      title={t('连接')}
       contentClassName="overflow-y-hidden"
       header={
         <>
@@ -525,7 +535,7 @@ const Connections: React.FC = () => {
             >
               <Button
                 className="app-nodrag ml-1"
-                title={tab === 'active' ? '关闭全部连接' : '清空已关闭连接'}
+                title={tab === 'active' ? t('关闭全部连接') : t('清空已关闭连接')}
                 isIconOnly
                 size="sm"
                 variant="light"
@@ -552,7 +562,7 @@ const Connections: React.FC = () => {
             isIconOnly
             className="app-nodrag ml-2"
             variant="light"
-            title={paused ? '继续' : '暂停'}
+            title={paused ? t('继续') : t('暂停')}
             onPress={() =>
               setPaused((p) => {
                 pausedRef.current = !p
@@ -567,7 +577,7 @@ const Connections: React.FC = () => {
             isIconOnly
             className="app-nodrag"
             variant="light"
-            title="连接设置"
+            title={t('连接设置')}
             onPress={() => setIsSettingModalOpen(true)}
           >
             <MdTune className="text-lg" />
@@ -603,7 +613,7 @@ const Connections: React.FC = () => {
                     content={activeConnections.length}
                     showOutline={false}
                   >
-                    <span className="p-1">活动中</span>
+                    <span className="p-1">{t('活动中')}</span>
                   </Badge>
                 }
               />
@@ -618,7 +628,7 @@ const Connections: React.FC = () => {
                     content={closedConnections.length}
                     showOutline={false}
                   >
-                    <span className="p-1">已关闭</span>
+                    <span className="p-1">{t('已关闭')}</span>
                   </Badge>
                 }
               />
@@ -627,7 +637,7 @@ const Connections: React.FC = () => {
               variant="flat"
               size="sm"
               value={filter}
-              placeholder="筛选过滤"
+              placeholder={t('筛选过滤')}
               isClearable
               onValueChange={setFilter}
             />
@@ -640,12 +650,12 @@ const Connections: React.FC = () => {
               disallowEmptySelection={true}
               onSelectionChange={handleOrderByChange}
             >
-              <SelectItem key="upload">上传量</SelectItem>
-              <SelectItem key="download">下载量</SelectItem>
-              <SelectItem key="uploadSpeed">上传速度</SelectItem>
-              <SelectItem key="downloadSpeed">下载速度</SelectItem>
-              <SelectItem key="time">时间</SelectItem>
-              <SelectItem key="process">进程名称</SelectItem>
+              <SelectItem key="upload">{t('上传量')}</SelectItem>
+              <SelectItem key="download">{t('下载量')}</SelectItem>
+              <SelectItem key="uploadSpeed">{t('上传速度')}</SelectItem>
+              <SelectItem key="downloadSpeed">{t('下载速度')}</SelectItem>
+              <SelectItem key="time">{t('时间')}</SelectItem>
+              <SelectItem key="process">{t('进程名称')}</SelectItem>
             </Select>
             <Button size="sm" isIconOnly className="bg-content2" onPress={handleDirectionToggle}>
               {connectionDirection === 'asc' ? (

@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n'
 import {
   changeCurrentProfile,
   getAppConfig,
@@ -194,7 +195,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
           submenu: [
             {
               id: `${group.name}-test`,
-              label: '重新测试',
+              label: t('重新测试'),
               type: 'normal',
               click: async (): Promise<void> => {
                 try {
@@ -242,7 +243,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
     {
       id: 'show',
       accelerator: showWindowShortcut,
-      label: '显示窗口',
+      label: t('显示窗口'),
       type: 'normal',
       click: (): void => {
         showMainWindow()
@@ -251,7 +252,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
     {
       id: 'show-floating',
       accelerator: showFloatingWindowShortcut,
-      label: floatingWindow?.isVisible() ? '关闭悬浮窗' : '显示悬浮窗',
+      label: floatingWindow?.isVisible() ? t('关闭悬浮窗') : t('显示悬浮窗'),
       type: 'normal',
       click: async (): Promise<void> => {
         await triggerFloatingWindow()
@@ -270,7 +271,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
     { type: 'separator' },
     {
       type: 'checkbox',
-      label: '系统代理',
+      label: t('系统代理'),
       accelerator: triggerSysProxyShortcut,
       checked: sysProxy.enable,
       click: async (item): Promise<void> => {
@@ -289,7 +290,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
     },
     {
       type: 'checkbox',
-      label: '虚拟网卡',
+      label: t('虚拟网卡'),
       accelerator: triggerTunShortcut,
       checked: tun?.enable ?? false,
       click: async (item): Promise<void> => {
@@ -313,11 +314,11 @@ export const buildContextMenu = async (): Promise<Menu> => {
     { type: 'separator' },
     {
       type: 'submenu',
-      label: `出站模式 (${mode === 'rule' ? '规则' : mode === 'global' ? '全局' : '直连'})`,
+      label: t('出站模式 ({0})', mode === 'rule' ? '规则' : mode === 'global' ? '全局' : '直连'),
       submenu: [
         {
           id: 'rule',
-          label: '规则模式',
+          label: t('规则模式'),
           accelerator: ruleModeShortcut,
           type: 'radio',
           checked: mode === 'rule',
@@ -331,7 +332,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
         },
         {
           id: 'global',
-          label: '全局模式',
+          label: t('全局模式'),
           accelerator: globalModeShortcut,
           type: 'radio',
           checked: mode === 'global',
@@ -345,7 +346,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
         },
         {
           id: 'direct',
-          label: '直连模式',
+          label: t('直连模式'),
           accelerator: directModeShortcut,
           type: 'radio',
           checked: mode === 'direct',
@@ -363,7 +364,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
     { type: 'separator' },
     {
       type: 'submenu',
-      label: '订阅配置',
+      label: t('订阅配置'),
       submenu: items.map((item) => {
         return {
           type: 'radio',
@@ -381,26 +382,26 @@ export const buildContextMenu = async (): Promise<Menu> => {
     { type: 'separator' },
     {
       type: 'submenu',
-      label: '打开目录',
+      label: t('打开目录'),
       submenu: [
         {
           type: 'normal',
-          label: '应用目录',
+          label: t('应用目录'),
           click: (): Promise<string> => shell.openPath(dataDir())
         },
         {
           type: 'normal',
-          label: '工作目录',
+          label: t('工作目录'),
           click: (): Promise<string> => shell.openPath(mihomoWorkDir())
         },
         {
           type: 'normal',
-          label: '内核目录',
+          label: t('内核目录'),
           click: (): Promise<string> => shell.openPath(mihomoCoreDir())
         },
         {
           type: 'normal',
-          label: '日志目录',
+          label: t('日志目录'),
           click: (): Promise<string> => shell.openPath(logDir())
         }
       ]
@@ -408,7 +409,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
     envType.length > 1
       ? {
           type: 'submenu',
-          label: '复制环境变量',
+          label: t('复制环境变量'),
           submenu: envType.map((type) => {
             return {
               id: type,
@@ -422,7 +423,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
         }
       : {
           id: 'copyenv',
-          label: '复制环境变量',
+          label: t('复制环境变量'),
           type: 'normal',
           click: async (): Promise<void> => {
             await copyEnv(envType[0])
@@ -431,7 +432,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
     { type: 'separator' },
     {
       id: 'quitWithoutCore',
-      label: '保留内核退出',
+      label: t('保留内核退出'),
       type: 'normal',
       accelerator: quitWithoutCoreShortcut,
       click: (): void => {
@@ -441,7 +442,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
     },
     {
       id: 'restart',
-      label: '重启应用',
+      label: t('重启应用'),
       type: 'normal',
       accelerator: restartAppShortcut,
       click: (): void => {
@@ -452,7 +453,7 @@ export const buildContextMenu = async (): Promise<Menu> => {
     },
     {
       id: 'quit',
-      label: '退出应用',
+      label: t('退出应用'),
       type: 'normal',
       accelerator: 'CommandOrControl+Q',
       click: (): void => {

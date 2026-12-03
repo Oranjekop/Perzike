@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n'
 import {
   Button,
   Divider,
@@ -124,10 +125,10 @@ const Override: React.FC = () => {
               ext: file.name.endsWith('.js') ? 'js' : 'yaml'
             })
           } catch (e) {
-            notify('文件导入失败' + e, { variant: 'danger' })
+            notify(t('文件导入失败') + e, { variant: 'danger' })
           }
         } else {
-          notify('不支持的文件类型', { variant: 'danger' })
+          notify(t('不支持的文件类型'), { variant: 'danger' })
         }
       }
       isProcessingDrop.current = false
@@ -147,13 +148,13 @@ const Override: React.FC = () => {
   return (
     <BasePage
       ref={pageRef}
-      title="覆写"
+      title={t('覆写')}
       header={
         <>
           <Button
             size="sm"
             variant="light"
-            title="使用文档"
+            title={t('使用文档')}
             isIconOnly
             className="app-nodrag"
             onPress={() => {
@@ -164,7 +165,7 @@ const Override: React.FC = () => {
           </Button>
           <Button
             className="app-nodrag"
-            title="常用覆写仓库"
+            title={t('常用覆写仓库')}
             isIconOnly
             variant="light"
             size="sm"
@@ -206,7 +207,7 @@ const Override: React.FC = () => {
             isLoading={importing}
             onPress={handleImport}
           >
-            导入
+            {t('导入')}
           </Button>
           <Dropdown>
             <DropdownTrigger>
@@ -234,14 +235,14 @@ const Override: React.FC = () => {
                   }
                 } else if (key === 'new-yaml') {
                   await addOverrideItem({
-                    name: '新建 YAML',
+                    name: t('新建 YAML'),
                     type: 'local',
                     file: '# https://mihomo.party/docs/guide/override/yaml',
                     ext: 'yaml'
                   })
                 } else if (key === 'new-js') {
                   await addOverrideItem({
-                    name: '新建 JS',
+                    name: t('新建 JS'),
                     type: 'local',
                     file: '// https://mihomo.party/docs/guide/override/javascript\nfunction main(config) {\n  return config\n}',
                     ext: 'js'
@@ -260,10 +261,10 @@ const Override: React.FC = () => {
                 }
               }}
             >
-              <DropdownItem key="open">打开本地覆写</DropdownItem>
-              <DropdownItem key="import">导入远程覆写</DropdownItem>
-              <DropdownItem key="new-yaml">新建 YAML</DropdownItem>
-              <DropdownItem key="new-js">新建 JavaScript</DropdownItem>
+              <DropdownItem key="open">{t('打开本地覆写')}</DropdownItem>
+              <DropdownItem key="import">{t('导入远程覆写')}</DropdownItem>
+              <DropdownItem key="new-yaml">{t('新建 YAML')}</DropdownItem>
+              <DropdownItem key="new-js">{t('新建 JavaScript')}</DropdownItem>
             </DropdownMenu>
           </Dropdown>
         </div>

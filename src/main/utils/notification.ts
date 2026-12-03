@@ -1,5 +1,6 @@
 import { BrowserWindow, Notification, app, dialog, ipcMain, shell } from 'electron'
 import { getAppConfigSync } from '../config/app'
+import { t } from '../../shared/i18n'
 
 export type AppNotificationVariant = 'default' | 'accent' | 'success' | 'warning' | 'danger'
 type AppNotificationMode = 'system' | 'toast'
@@ -151,8 +152,8 @@ function normalizeNotificationPayload(payload: AppNotificationPayload): AppNotif
   return {
     ...payload,
     id: payload.id ? formatNotificationText(payload.id) : undefined,
-    title: formatNotificationText(payload.title),
-    body: payload.body ? formatNotificationText(payload.body) : undefined,
+    title: t(formatNotificationText(payload.title)),
+    body: payload.body ? t(formatNotificationText(payload.body)) : undefined,
     persistent: payload.persistent,
     url: payload.url ? formatNotificationText(payload.url) : undefined
   }

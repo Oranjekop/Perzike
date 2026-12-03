@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import { FaCircleArrowDown, FaCircleArrowUp } from 'react-icons/fa6'
@@ -108,7 +109,7 @@ const ConnCard: React.FC<Props> = (props) => {
     return (
       <div className={`${connectionCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label="连接"
+          label={t('连接')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -171,7 +172,7 @@ const ConnCard: React.FC<Props> = (props) => {
             <div
               className={`flex justify-between items-center w-full text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
             >
-              <h3>连接</h3>
+              <h3>{t('连接')}</h3>
             </div>
           </CardFooter>
           <TrafficChart data={trafficData} isActive={match} />
@@ -202,7 +203,7 @@ const ConnCard: React.FC<Props> = (props) => {
             <h3
               className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
             >
-              连接
+              {t('连接')}
             </h3>
           </CardFooter>
         </Card>

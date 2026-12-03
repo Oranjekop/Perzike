@@ -103,6 +103,7 @@ interface AppConfig {
   siderOrder: string[]
   siderWidth: number
   appTheme: AppTheme
+  appLanguage?: import('../i18n').LanguagePreference
   proxyGroupsState?: {
     [profileId: string]: {
       openState?: Record<string, boolean>

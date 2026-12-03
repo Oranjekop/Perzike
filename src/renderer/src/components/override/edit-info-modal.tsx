@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   cn,
   Modal,
@@ -61,10 +62,10 @@ const EditInfoModal: React.FC<Props> = (props) => {
     >
       <ModalContent>
         <ModalHeader className="flex app-drag">
-          {item.id ? '编辑覆写信息' : '导入远程覆写'}
+          {item.id ? t('编辑覆写信息') : t('导入远程覆写')}
         </ModalHeader>
         <ModalBody>
-          <SettingItem title="名称">
+          <SettingItem title={t('名称')}>
             <Input
               size="sm"
               className={cn(inputWidth)}
@@ -76,7 +77,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
           </SettingItem>
           {values.type === 'remote' && (
             <>
-              <SettingItem title="覆写地址">
+              <SettingItem title={t('覆写地址')}>
                 <Input
                   size="sm"
                   className={cn(inputWidth)}
@@ -86,7 +87,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
                   }}
                 />
               </SettingItem>
-              <SettingItem title="证书指纹">
+              <SettingItem title={t('证书指纹')}>
                 <Input
                   size="sm"
                   className={cn(inputWidth)}
@@ -98,7 +99,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
               </SettingItem>
             </>
           )}
-          <SettingItem title="文件类型">
+          <SettingItem title={t('文件类型')}>
             <Select
               size="sm"
               className={cn(inputWidth)}
@@ -112,7 +113,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
               <SelectItem key="js">JavaScript</SelectItem>
             </Select>
           </SettingItem>
-          <SettingItem title="全局覆写">
+          <SettingItem title={t('全局覆写')}>
             <Switch
               size="sm"
               isSelected={values.global ?? false}
@@ -124,10 +125,10 @@ const EditInfoModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter>
           <Button size="sm" onPress={onClose}>
-            取消
+            {t('取消')}
           </Button>
           <Button size="sm" color="primary" onPress={onSave}>
-            {item.id ? '保存' : '导入'}
+            {item.id ? t('保存') : t('导入')}
           </Button>
         </ModalFooter>
       </ModalContent>

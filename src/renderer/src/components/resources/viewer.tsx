@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   Modal,
   ModalContent,
@@ -37,11 +38,7 @@ function getDefaultLanguage(format?: string): Language {
   return !format || format === 'YamlRule' ? 'yaml' : 'text'
 }
 
-function getViewerContent(
-  fileContent: string,
-  privderType: string,
-  title: string
-): string {
+function getViewerContent(fileContent: string, privderType: string, title: string): string {
   try {
     const parsedYaml = load(fileContent)
     if (!parsedYaml || typeof parsedYaml !== 'object') {
@@ -157,18 +154,20 @@ const Viewer: React.FC<Props> = (props) => {
       {showPermissionConfirm && (
         <ConfirmModal
           onChange={setShowPermissionConfirm}
-          title="保存需要提权"
-          description="当前文件或目录没有写入权限。你可以取消本次保存，或者执行提权后修改权限并继续保存。"
+          title={t('保存需要提权')}
+          description={t(
+            '当前文件或目录没有写入权限。你可以取消本次保存，或者执行提权后修改权限并继续保存。'
+          )}
           buttons={[
             {
               key: 'cancel',
-              text: '取消',
+              text: t('取消'),
               color: 'default',
               onPress: () => {}
             },
             {
               key: 'elevate',
-              text: '提权保存',
+              text: t('提权保存'),
               color: 'primary',
               onPress: () => save(true)
             }
@@ -196,16 +195,11 @@ const Viewer: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter className="pt-0">
           <Button size="sm" onPress={onClose}>
-            关闭
+            {t('关闭')}
           </Button>
           {type == 'File' && !isLoading && (
-            <Button
-              size="sm"
-              color="primary"
-              isLoading={isSaving}
-              onPress={() => save()}
-            >
-              保存
+            <Button size="sm" color="primary" isLoading={isSaving} onPress={() => save()}>
+              {t('保存')}
             </Button>
           )}
         </ModalFooter>

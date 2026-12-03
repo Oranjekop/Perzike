@@ -1,4 +1,12 @@
-import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button } from '@renderer/components/ui'
+import { t } from '../../../../shared/i18n'
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Button
+} from '@renderer/components/ui'
 import { BaseEditor } from '@renderer/components/base/base-editor-lazy'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import React, { useState } from 'react'
@@ -27,7 +35,7 @@ const PacEditorModal: React.FC<Props> = (props) => {
       scrollBehavior="inside"
     >
       <ModalContent className="h-full w-[calc(100%-100px)]">
-        <ModalHeader className="flex pb-0 app-drag">编辑 PAC 脚本</ModalHeader>
+        <ModalHeader className="flex pb-0 app-drag">{t('编辑 PAC 脚本')}</ModalHeader>
         <ModalBody className="h-full">
           <BaseEditor
             language="javascript"
@@ -37,10 +45,10 @@ const PacEditorModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter className="pt-0">
           <Button size="sm" onPress={onCancel}>
-            取消
+            {t('取消')}
           </Button>
           <Button size="sm" color="primary" onPress={() => onConfirm(currData)}>
-            确认
+            {t('确认')}
           </Button>
         </ModalFooter>
       </ModalContent>

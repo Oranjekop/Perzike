@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import { IoJournalOutline } from 'react-icons/io5'
@@ -34,7 +35,7 @@ const LogCard: React.FC<Props> = (props) => {
     return (
       <div className={`${logCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label="日志"
+          label={t('日志')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -83,7 +84,7 @@ const LogCard: React.FC<Props> = (props) => {
           <h3
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            日志
+            {t('日志')}
           </h3>
         </CardFooter>
       </Card>

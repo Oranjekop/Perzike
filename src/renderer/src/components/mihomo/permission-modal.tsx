@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React, { useEffect, useState } from 'react'
 import {
   Modal,
@@ -96,9 +97,9 @@ const PermissionModal: React.FC<Props> = (props) => {
   }
 
   const getStatusText = (coreName: 'mihomo' | 'mihomo-alpha'): string => {
-    if (hasPermission === null) return '检查中'
-    if (typeof hasPermission === 'boolean') return hasPermission ? '已授权' : '未授权'
-    return hasPermission[coreName] ? '已授权' : '未授权'
+    if (hasPermission === null) return t('检查中')
+    if (typeof hasPermission === 'boolean') return hasPermission ? t('已授权') : t('未授权')
+    return hasPermission[coreName] ? t('已授权') : t('未授权')
   }
 
   const getStatusColor = (coreName: 'mihomo' | 'mihomo-alpha'): string => {
@@ -125,7 +126,7 @@ const PermissionModal: React.FC<Props> = (props) => {
     >
       <ModalContent className="w-112.5">
         <ModalHeader className="flex flex-col gap-1">
-          {isWindows ? '任务计划管理' : '内核授权管理'}
+          {isWindows ? t('任务计划管理') : t('内核授权管理')}
         </ModalHeader>
         <ModalBody>
           <div className="space-y-4">
@@ -138,7 +139,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                   <CardBody className="py-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium">任务计划状态</span>
+                        <span className="text-sm font-medium">{t('任务计划状态')}</span>
                       </div>
                       <Chip
                         color={
@@ -152,12 +153,12 @@ const PermissionModal: React.FC<Props> = (props) => {
                         size="sm"
                       >
                         {hasPermission === null
-                          ? '检查中...'
+                          ? t('检查中...')
                           : typeof hasPermission === 'boolean'
                             ? hasPermission
-                              ? '已注册'
-                              : '未注册'
-                            : '未知'}
+                              ? t('已注册')
+                              : t('未注册')
+                            : t('未知')}
                       </Chip>
                     </div>
                   </CardBody>
@@ -168,15 +169,15 @@ const PermissionModal: React.FC<Props> = (props) => {
                 <div className="text-xs text-default-500 space-y-2">
                   <div className="flex items-start gap-2">
                     <span className="mt-0.5">•</span>
-                    <span>任务计划将以特权拉起客户端自身</span>
+                    <span>{t('任务计划将以特权拉起客户端自身')}</span>
                   </div>
                   <div className="flex items-start gap-2">
                     <span className="mt-0.5">•</span>
-                    <span>可以让内核以管理员权限运行，无需每次 UAC 提示</span>
+                    <span>{t('可以让内核以管理员权限运行，无需每次 UAC 提示')}</span>
                   </div>
                   <div className="flex items-start gap-2">
                     <span className="mt-0.5">•</span>
-                    <span>取消注册后可能需要手动提权才能使用某些功能</span>
+                    <span>{t('取消注册后可能需要手动提权才能使用某些功能')}</span>
                   </div>
                 </div>
               </>
@@ -187,7 +188,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                     <CardHeader className="pb-0 pt-4 px-4 flex-col items-start">
                       <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-2">
-                          <h4 className="font-semibold text-medium">内置正式版</h4>
+                          <h4 className="font-semibold text-medium">{t('内置正式版')}</h4>
                         </div>
                         <Chip
                           color={getStatusColor('mihomo') === 'bg-success' ? 'success' : 'warning'}
@@ -208,7 +209,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                           isLoading={loading.mihomo}
                           fullWidth
                         >
-                          撤销授权
+                          {t('撤销授权')}
                         </Button>
                       ) : (
                         <Button
@@ -219,7 +220,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                           isLoading={loading.mihomo}
                           fullWidth
                         >
-                          授权内核
+                          {t('授权内核')}
                         </Button>
                       )}
                     </CardBody>
@@ -229,7 +230,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                     <CardHeader className="pb-0 pt-4 px-4 flex-col items-start">
                       <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-2">
-                          <h4 className="font-semibold text-medium">内置预览版</h4>
+                          <h4 className="font-semibold text-medium">{t('内置预览版')}</h4>
                         </div>
                         <Chip
                           color={
@@ -252,7 +253,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                           isLoading={loading['mihomo-alpha']}
                           fullWidth
                         >
-                          撤销授权
+                          {t('撤销授权')}
                         </Button>
                       ) : (
                         <Button
@@ -263,7 +264,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                           isLoading={loading['mihomo-alpha']}
                           fullWidth
                         >
-                          授权内核
+                          {t('授权内核')}
                         </Button>
                       )}
                     </CardBody>
@@ -272,10 +273,10 @@ const PermissionModal: React.FC<Props> = (props) => {
 
                 <div className="text-xs text-default-500 space-y-2">
                   <div className="flex items-start gap-2">
-                    <span>授权后内核将获得必要的系统权限</span>
+                    <span>{t('授权后内核将获得必要的系统权限')}</span>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span>可以使用 TUN 等高级网络功能</span>
+                    <span>{t('可以使用 TUN 等高级网络功能')}</span>
                   </div>
                 </div>
               </>
@@ -288,7 +289,7 @@ const PermissionModal: React.FC<Props> = (props) => {
             onPress={() => onChange(false)}
             isDisabled={Object.values(loading).some((v) => v)}
           >
-            关闭
+            {t('关闭')}
           </Button>
           {isWindows &&
             (() => {
@@ -302,7 +303,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                   onPress={() => handleAction(onRevoke)}
                   isLoading={isLoading}
                 >
-                  取消注册
+                  {t('取消注册')}
                 </Button>
               ) : (
                 <Button
@@ -311,7 +312,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                   onPress={() => handleAction(onGrant)}
                   isLoading={isLoading}
                 >
-                  注册计划
+                  {t('注册计划')}
                 </Button>
               )
             })()}

@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React, { useEffect, useState, useCallback } from 'react'
 import {
   Modal,
@@ -120,33 +121,33 @@ const ServiceModal: React.FC<Props> = (props) => {
   }
 
   const getStatusText = (): string => {
-    if (status === null) return '检查中'
+    if (status === null) return t('检查中')
     switch (status) {
       case 'running':
-        return '运行中'
+        return t('运行中')
       case 'stopped':
-        return '已停止'
+        return t('已停止')
       case 'paused':
-        return '已暂停'
+        return t('已暂停')
       case 'not-installed':
-        return '未安装'
+        return t('未安装')
       case 'need-init':
-        return '需要初始化'
+        return t('需要初始化')
       default:
-        return '未知状态'
+        return t('未知状态')
     }
   }
 
   const getConnectionStatusText = (): string => {
     switch (connectionStatus) {
       case 'connected':
-        return '已连接'
+        return t('已连接')
       case 'disconnected':
-        return '未连接'
+        return t('未连接')
       case 'checking':
-        return '检测中'
+        return t('检测中')
       default:
-        return '未知'
+        return t('未知')
     }
   }
 
@@ -165,7 +166,7 @@ const ServiceModal: React.FC<Props> = (props) => {
       }}
     >
       <ModalContent className="w-112.5">
-        <ModalHeader className="flex flex-col gap-1">Perzike 服务管理</ModalHeader>
+        <ModalHeader className="flex flex-col gap-1">{t('Perzike 服务管理')}</ModalHeader>
         <ModalBody>
           <div className="space-y-4">
             <Card
@@ -175,7 +176,7 @@ const ServiceModal: React.FC<Props> = (props) => {
               <CardBody className="py-4">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">服务状态</span>
+                    <span className="text-sm font-medium">{t('服务状态')}</span>
                   </div>
                   {status === null ? (
                     <Chip
@@ -184,7 +185,7 @@ const ServiceModal: React.FC<Props> = (props) => {
                       size="sm"
                       startContent={<Spinner size="sm" color="current" />}
                     >
-                      检查中...
+                      {t('检查中...')}
                     </Chip>
                   ) : (
                     <Chip
@@ -211,7 +212,7 @@ const ServiceModal: React.FC<Props> = (props) => {
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">连接状态</span>
+                    <span className="text-sm font-medium">{t('连接状态')}</span>
                   </div>
                   {connectionStatus === 'checking' ? (
                     <Chip
@@ -220,7 +221,7 @@ const ServiceModal: React.FC<Props> = (props) => {
                       size="sm"
                       startContent={<Spinner size="sm" color="current" />}
                     >
-                      检测中...
+                      {t('检测中...')}
                     </Chip>
                   ) : (
                     <Chip
@@ -245,10 +246,10 @@ const ServiceModal: React.FC<Props> = (props) => {
 
             <div className="text-xs text-default-500 space-y-2">
               <div className="flex items-start gap-2">
-                <span>提供系统代理设置和核心进程管理的提权功能</span>
+                <span>{t('提供系统代理设置和核心进程管理的提权功能')}</span>
               </div>
               <div className="flex items-start gap-2">
-                <span>系统服务就绪后才能启动代理内核</span>
+                <span>{t('系统服务就绪后才能启动代理内核')}</span>
               </div>
             </div>
           </div>
@@ -260,7 +261,7 @@ const ServiceModal: React.FC<Props> = (props) => {
             isDisabled={loading}
             className="sm:mr-auto"
           >
-            关闭
+            {t('关闭')}
           </Button>
 
           {status === 'unknown' ? null : status === 'not-installed' ? (
@@ -271,7 +272,7 @@ const ServiceModal: React.FC<Props> = (props) => {
               onPress={() => handleAction(onInstall)}
               isLoading={loading}
             >
-              安装服务
+              {t('安装服务')}
             </Button>
           ) : (
             <>
@@ -282,7 +283,7 @@ const ServiceModal: React.FC<Props> = (props) => {
                 onPress={() => handleAction(onInit)}
                 isLoading={loading}
               >
-                初始化
+                {t('初始化')}
               </Button>
               <Button
                 size="sm"
@@ -291,7 +292,7 @@ const ServiceModal: React.FC<Props> = (props) => {
                 onPress={() => handleAction(onRestart)}
                 isLoading={loading}
               >
-                重启
+                {t('重启')}
               </Button>
               {status === 'running' || status === 'need-init' ? (
                 <Button
@@ -301,7 +302,7 @@ const ServiceModal: React.FC<Props> = (props) => {
                   onPress={() => handleAction(onStop)}
                   isLoading={loading}
                 >
-                  停止
+                  {t('停止')}
                 </Button>
               ) : (
                 <Button
@@ -311,7 +312,7 @@ const ServiceModal: React.FC<Props> = (props) => {
                   onPress={() => handleAction(onStart, true)}
                   isLoading={loading}
                 >
-                  启动
+                  {t('启动')}
                 </Button>
               )}
               <Button
@@ -321,7 +322,7 @@ const ServiceModal: React.FC<Props> = (props) => {
                 onPress={() => handleAction(onUninstall)}
                 isLoading={loading}
               >
-                卸载
+                {t('卸载')}
               </Button>
             </>
           )}

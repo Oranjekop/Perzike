@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   Modal,
   ModalContent,
@@ -35,9 +36,9 @@ const ConnectionSettingModal: React.FC<Props> = (props) => {
       scrollBehavior="inside"
     >
       <ModalContent className="flag-emoji">
-        <ModalHeader className="flex">连接设置</ModalHeader>
+        <ModalHeader className="flex">{t('连接设置')}</ModalHeader>
         <ModalBody className="py-2 gap-1">
-          <SettingItem title="显示应用图标" divider>
+          <SettingItem title={t('显示应用图标')} divider>
             <Switch
               size="sm"
               isSelected={displayIcon}
@@ -46,7 +47,7 @@ const ConnectionSettingModal: React.FC<Props> = (props) => {
               }}
             />
           </SettingItem>
-          <SettingItem title="显示应用名称" divider>
+          <SettingItem title={t('显示应用名称')} divider>
             <Switch
               size="sm"
               isSelected={displayAppName}
@@ -55,7 +56,7 @@ const ConnectionSettingModal: React.FC<Props> = (props) => {
               }}
             />
           </SettingItem>
-          <SettingItem title="刷新间隔">
+          <SettingItem title={t('刷新间隔')}>
             <div className="flex">
               {intervalInput !== connectionInterval && (
                 <Button
@@ -69,7 +70,7 @@ const ConnectionSettingModal: React.FC<Props> = (props) => {
                     restartMihomoConnections()
                   }}
                 >
-                  确认
+                  {t('确认')}
                 </Button>
               )}
               <Input
@@ -89,7 +90,7 @@ const ConnectionSettingModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter>
           <Button size="sm" onPress={onClose}>
-            关闭
+            {t('关闭')}
           </Button>
         </ModalFooter>
       </ModalContent>

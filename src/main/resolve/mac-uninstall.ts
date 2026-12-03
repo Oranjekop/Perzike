@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n'
 import { app, dialog, shell } from 'electron'
 import path from 'node:path'
 import { setNotQuitDialog } from '..'
@@ -15,16 +16,16 @@ export async function uninstallMacApp(window: Electron.BrowserWindow): Promise<v
   try {
     const { response } = await dialog.showMessageBox(window, {
       type: 'warning',
-      message: '卸载 Perzike？',
-      detail: '系统服务和登录启动项将被移除，应用将移到废纸篓。订阅与配置会保留。',
-      buttons: ['取消', '卸载'],
+      message: t('卸载 Perzike？'),
+      detail: t('系统服务和登录启动项将被移除，应用将移到废纸篓。订阅与配置会保留。'),
+      buttons: [t('取消'), t('卸载')],
       defaultId: 0,
       cancelId: 0
     })
     if (response !== 1) return
 
     const bundle = path.resolve(process.resourcesPath, '../..')
-    if (path.basename(bundle) !== 'Perzike.app') throw new Error('无法确认 Perzike 应用包的位置')
+    if (path.basename(bundle) !== 'Perzike.app') throw new Error(t('无法确认 Perzike 应用包的位置'))
 
     const { sysProxy, onlyActiveDevice = false } = await getAppConfig()
     if (!serviceRemoved && sysProxy.enable) await triggerSysProxy(false, onlyActiveDevice)
@@ -41,7 +42,7 @@ export async function uninstallMacApp(window: Electron.BrowserWindow): Promise<v
       if (!String(error).includes('(-128)')) throw error
       if (sysProxy.enable) {
         await triggerSysProxy(true, onlyActiveDevice).catch((restoreError) => {
-          console.error('恢复系统代理失败', restoreError)
+          console.error(t('恢复系统代理失败'), restoreError)
         })
       }
       return
@@ -51,7 +52,7 @@ export async function uninstallMacApp(window: Electron.BrowserWindow): Promise<v
       if (await checkAutoRun()) await disableAutoRun()
     } catch (error) {
       dialog.showErrorBox(
-        '系统服务已清理',
+        t('系统服务已清理'),
         `登录启动项清理失败。应用仍保留，可再次点击卸载重试。\n${String(error)}`
       )
       return
@@ -61,14 +62,14 @@ export async function uninstallMacApp(window: Electron.BrowserWindow): Promise<v
     } catch {
       await dialog.showMessageBox({
         type: 'warning',
-        message: '系统服务已清理',
-        detail: '无法自动将应用移到废纸篓。退出后，请在 Finder 中手动移除 Perzike。'
+        message: t('系统服务已清理'),
+        detail: t('无法自动将应用移到废纸篓。退出后，请在 Finder 中手动移除 Perzike。')
       })
     }
     setNotQuitDialog()
     app.quit()
   } catch (error) {
-    dialog.showErrorBox('卸载未完成', error instanceof Error ? error.message : String(error))
+    dialog.showErrorBox(t('卸载未完成'), error instanceof Error ? error.message : String(error))
   } finally {
     uninstalling = false
   }

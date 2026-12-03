@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import { Button, Label, Link, Modal, ProgressBar } from '@heroui/react'
 import ReactMarkdown from 'react-markdown'
 import React, { useState } from 'react'
@@ -61,11 +62,11 @@ const UpdaterModal: React.FC<Props> = (props) => {
                 <Modal.Icon className="bg-accent-soft text-accent-soft-foreground">
                   <FiDownload className="size-5" />
                 </Modal.Icon>
-                <Modal.Heading>{version} 版本就绪</Modal.Heading>
+                <Modal.Heading>{t('{0} 版本就绪', version)}</Modal.Heading>
               </div>
               {!isDownloading && (
                 <Link className="app-nodrag" href={releaseUrl} target="_blank" rel="noreferrer">
-                  前往下载
+                  {t('前往下载')}
                 </Link>
               )}
             </Modal.Header>
@@ -73,12 +74,12 @@ const UpdaterModal: React.FC<Props> = (props) => {
               {updateStatus?.downloading && (
                 <div className="mb-4 space-y-3">
                   <ProgressBar
-                    aria-label="下载进度"
+                    aria-label={t('下载进度')}
                     color="accent"
                     size="sm"
                     value={updateStatus.progress}
                   >
-                    <Label>下载进度</Label>
+                    <Label>{t('下载进度')}</Label>
                     <ProgressBar.Output />
                     <ProgressBar.Track>
                       <ProgressBar.Fill />
@@ -124,10 +125,10 @@ const UpdaterModal: React.FC<Props> = (props) => {
                 {updateStatus?.downloading ? (
                   <>
                     <FiX />
-                    取消下载
+                    {t('取消下载')}
                   </>
                 ) : (
-                  '取消'
+                  t('取消')
                 )}
               </Button>
               {!updateStatus?.downloading && (
@@ -138,7 +139,7 @@ const UpdaterModal: React.FC<Props> = (props) => {
                   onPress={onUpdate}
                 >
                   <FiDownload />
-                  立即更新
+                  {t('立即更新')}
                 </Button>
               )}
             </Modal.Footer>

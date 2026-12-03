@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n'
 import axios, { AxiosRequestConfig, CancelTokenSource } from 'axios'
 import { HttpsProxyAgent } from 'https-proxy-agent'
 import { parseYaml } from '../utils/yaml'
@@ -46,13 +47,13 @@ export function hasUpdateToken(): boolean {
 }
 
 export async function saveUpdateToken(input: unknown): Promise<void> {
-  if (typeof input !== 'string') throw new Error('令牌格式无效')
+  if (typeof input !== 'string') throw new Error(t('令牌格式无效'))
   const token = input.trim()
   if (!token) {
     await rm(tokenPath(), { force: true })
     return
   }
-  if (!/^[a-zA-Z0-9_]{1,255}$/.test(token)) throw new Error('令牌格式无效')
+  if (!/^[a-zA-Z0-9_]{1,255}$/.test(token)) throw new Error(t('令牌格式无效'))
   const encrypted = encryptStringStrict(token)
   const temporary = tokenPath() + `.${randomUUID()}.tmp`
   await writeFile(temporary, encrypted, { mode: 0o600 })
@@ -68,7 +69,7 @@ async function readUpdateToken(): Promise<string | undefined> {
   try {
     return decryptStringStrict(await readFile(tokenPath(), 'utf8'))
   } catch {
-    throw new Error('无法读取 GitHub 更新令牌，请在应用设置重新保存或清除')
+    throw new Error(t('无法读取 GitHub 更新令牌，请在应用设置重新保存或清除'))
   }
 }
 
@@ -108,13 +109,13 @@ async function requestWithToken<T>(
     return (await axios.get<T>(url.href, { ...options, httpsAgent, proxy: false, maxRedirects: 0 }))
       .data
   } catch (error) {
-    if (axios.isCancel(error)) throw new axios.Cancel('用户取消下载')
+    if (axios.isCancel(error)) throw new axios.Cancel(t('用户取消下载'))
     const status = axios.isAxiosError(error) ? error.response?.status : undefined
-    if (status === 404) throw new Error('GitHub 未找到更新资源', { cause: 404 })
-    if (status === 401) throw new Error('GitHub 更新令牌无效或已过期')
+    if (status === 404) throw new Error(t('GitHub 未找到更新资源'), { cause: 404 })
+    if (status === 401) throw new Error(t('GitHub 更新令牌无效或已过期'))
     if (status === 403 || status === 429)
-      throw new Error(`GitHub 拒绝访问（HTTP ${status}），请检查令牌权限或请求额度`)
-    throw new Error('GitHub 更新请求失败，请检查网络及代理后重试')
+      throw new Error(t('GitHub 拒绝访问（HTTP {0}），请检查令牌权限或请求额度', status))
+    throw new Error(t('GitHub 更新请求失败，请检查网络及代理后重试'))
   } finally {
     httpsAgent?.destroy()
   }
@@ -184,7 +185,7 @@ async function installMacUpdate(
   )
   const installedVersion = stdout.trim()
   if (installedVersion !== version) {
-    throw new Error(`安装后的版本仍为 ${installedVersion || '未知'}，预期为 ${version}`)
+    throw new Error(t('安装后的版本仍为 {0}，预期为 {1}', installedVersion || '未知', version))
   }
 
   const relaunch = spawn(
@@ -358,8 +359,8 @@ export async function checkUpdate(): Promise<AppVersion | undefined> {
     latest = await fetchUpdateMetadata(endpoint, mixedPort)
   }
   if (!latest && isBeta) return undefined
-  if (!latest) throw new Error('正式版更新文件暂不可用，请稍后重试')
-  if (latest.version.includes('-beta-') !== isBeta) throw new Error('更新文件与所选更新通道不符')
+  if (!latest) throw new Error(t('正式版更新文件暂不可用，请稍后重试'))
+  if (latest.version.includes('-beta-') !== isBeta) throw new Error(t('更新文件与所选更新通道不符'))
   if (!isNewerUpdate(latest.version, app.getVersion())) return undefined
   // Older release manifests also included the release page's download section.
   const changelog = latest.changelog.split(/^ {0,3}#{1,6}[ \t]+下载地址[：:]?[ \t]*\r?$/m, 1)[0]
@@ -374,7 +375,7 @@ function parseUpdateMetadata(text: string): UpdateMetadata {
     !updateVersionPattern.test(metadata.version) ||
     typeof metadata.changelog !== 'string'
   ) {
-    throw new Error('GitHub 发布的更新文件格式无效')
+    throw new Error(t('GitHub 发布的更新文件格式无效'))
   }
   return metadata
 }
@@ -407,7 +408,7 @@ async function resolveUpdateAsset(
   for (const tag of tags) {
     const metadata = await fetchUpdateMetadata(`download/${tag}`, mixedPort)
     if (!metadata) continue
-    if (metadata.version !== version) throw new Error('发布版本已变化，请重新检测更新')
+    if (metadata.version !== version) throw new Error(t('发布版本已变化，请重新检测更新'))
     if (metadata.sha256 === undefined) break
     for (const file of files) {
       const hash = metadata.sha256?.[file]
@@ -415,7 +416,7 @@ async function resolveUpdateAsset(
         return { file, url: `${releaseBaseUrl}/download/${tag}/${file}`, hash: hash.toLowerCase() }
       }
     }
-    throw new Error(`更新文件缺少有效的 SHA-256（${files.join('、')}）`)
+    throw new Error(t('更新文件缺少有效的 SHA-256（{0}）', files.join('、')))
   }
 
   let release: GithubRelease | undefined
@@ -423,7 +424,9 @@ async function resolveUpdateAsset(
     release = await resolveReleaseForVersion(version, mixedPort)
   } catch (error) {
     if (axios.isAxiosError(error) && [403, 429].includes(error.response?.status ?? 0)) {
-      throw new Error('GitHub 暂时限制了旧版更新的校验信息查询，请从 Releases 手动下载或稍后重试')
+      throw new Error(
+        t('GitHub 暂时限制了旧版更新的校验信息查询，请从 Releases 手动下载或稍后重试')
+      )
     }
     throw error
   }
@@ -439,12 +442,12 @@ function findUpdateAsset(release: GithubRelease | undefined, files: string[]) {
       if (asset && hash) return { asset, hash: hash.toLowerCase() }
     }
   }
-  throw new Error(`无法从 GitHub Release 中找到有效的更新文件（${files.join('、')}）`)
+  throw new Error(t('无法从 GitHub Release 中找到有效的更新文件（{0}）', files.join('、')))
 }
 
 export async function downloadAndInstallUpdate(version: string): Promise<void> {
-  if (!updateVersionPattern.test(version)) throw new Error('更新版本无效')
-  if (!isNewerUpdate(version, app.getVersion())) throw new Error('仅支持安装较新的版本')
+  if (!updateVersionPattern.test(version)) throw new Error(t('更新版本无效'))
+  if (!isNewerUpdate(version, app.getVersion())) throw new Error(t('仅支持安装较新的版本'))
   const fileMap = {
     'win32-x64': `perzike-windows-${version}-x64-setup.exe`,
     'win32-arm64': `perzike-windows-${version}-arm64-setup.exe`,
@@ -453,7 +456,7 @@ export async function downloadAndInstallUpdate(version: string): Promise<void> {
   }
   const legacyFile = fileMap[`${process.platform}-${process.arch}`]
   if (!legacyFile) {
-    throw new Error('不支持自动更新，请手动下载更新')
+    throw new Error(t('不支持自动更新，请手动下载更新'))
   }
   const files = [
     process.platform === 'win32'
@@ -461,7 +464,7 @@ export async function downloadAndInstallUpdate(version: string): Promise<void> {
       : `perzike-macos-${version}-universal.pkg`,
     legacyFile
   ]
-  if (downloadCancelToken) throw new Error('已有更新任务正在运行')
+  if (downloadCancelToken) throw new Error(t('已有更新任务正在运行'))
   const task = axios.CancelToken.source()
   downloadCancelToken = task
   let downloadPath: string | undefined
@@ -527,7 +530,7 @@ export async function downloadAndInstallUpdate(version: string): Promise<void> {
     hashSum.update(fileBuffer)
     const localHash = hashSum.digest('hex').toLowerCase()
     if (localHash !== expectedHash) {
-      throw new Error(`SHA-256 校验失败：本地哈希 ${localHash} 与预期 ${expectedHash} 不符`)
+      throw new Error(t('SHA-256 校验失败：本地哈希 {0} 与预期 {1} 不符', localHash, expectedHash))
     }
 
     mainWindow?.webContents.send('update-status', {
@@ -539,11 +542,7 @@ export async function downloadAndInstallUpdate(version: string): Promise<void> {
     await disableSysProxy(false).catch(() => undefined)
     task.token.throwIfRequested()
     if (file.endsWith('.exe')) {
-      await launchWindowsInstaller(downloadPath, expectedHash, [
-        '/S',
-        '--updated',
-        '--force-run'
-      ])
+      await launchWindowsInstaller(downloadPath, expectedHash, ['/S', '--updated', '--force-run'])
       setNotQuitDialog()
       app.quit()
     }
@@ -563,14 +562,14 @@ export async function downloadAndInstallUpdate(version: string): Promise<void> {
       mainWindow?.webContents.send('update-status', {
         downloading: false,
         progress: 0,
-        error: '下载已取消'
+        error: t('下载已取消')
       })
       return
     } else {
       mainWindow?.webContents.send('update-status', {
         downloading: false,
         progress: 0,
-        error: e instanceof Error ? e.message : '下载失败'
+        error: e instanceof Error ? e.message : t('下载失败')
       })
     }
     throw e
@@ -581,6 +580,6 @@ export async function downloadAndInstallUpdate(version: string): Promise<void> {
 
 export async function cancelUpdate(): Promise<void> {
   if (downloadCancelToken) {
-    downloadCancelToken.cancel('用户取消下载')
+    downloadCancelToken.cancel(t('用户取消下载'))
   }
 }

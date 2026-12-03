@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   Modal,
   ModalContent,
@@ -38,7 +39,7 @@ const InterfaceModal: React.FC<Props> = (props) => {
       scrollBehavior="inside"
     >
       <ModalContent>
-        <ModalHeader className="flex app-drag">网络信息</ModalHeader>
+        <ModalHeader className="flex app-drag">{t('网络信息')}</ModalHeader>
         <ModalBody>
           {Object.entries(info).map(([key, value]) => {
             return (
@@ -62,7 +63,7 @@ const InterfaceModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter>
           <Button size="sm" onPress={onClose}>
-            关闭
+            {t('关闭')}
           </Button>
         </ModalFooter>
       </ModalContent>

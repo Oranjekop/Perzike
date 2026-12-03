@@ -1,4 +1,6 @@
-import { app, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { resolveLanguage, setLanguage, t } from '../../shared/i18n'
+import { createApplicationMenu } from '../resolve/menu'
 import {
   mihomoChangeProxy,
   mihomoCloseConnections,
@@ -122,7 +124,14 @@ import {
 } from '../resolve/backup'
 import { getInterfaces } from '../sys/interface'
 import { copyMcpConfig, getMcpSettings, saveMcpSettings } from '../resolve/mcp'
-import { closeTrayIcon, copyEnv, setDockVisible, showTrayIcon } from '../resolve/tray'
+import {
+  buildContextMenu,
+  closeTrayIcon,
+  copyEnv,
+  setDockVisible,
+  showTrayIcon,
+  tray
+} from '../resolve/tray'
 import { registerShortcut } from '../resolve/shortcut'
 import { uninstallMacApp } from '../resolve/mac-uninstall'
 import {
@@ -174,6 +183,17 @@ async function patchAppConfigWithServiceSync(patch: Partial<AppConfig>): Promise
     await ensurePreviewCore()
   }
   await patchAppConfig(patch)
+  if ('appLanguage' in patch) {
+    const language = resolveLanguage(patch.appLanguage, app.getPreferredSystemLanguages())
+    setLanguage(language)
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.webContents.send('appLanguageChanged', language)
+    }
+    await createApplicationMenu()
+    if (tray && process.platform === 'linux') {
+      tray.setContextMenu(await buildContextMenu())
+    }
+  }
 
   if (!('saveLogs' in patch || 'maxLogFileSizeMB' in patch)) {
     return
@@ -256,6 +276,9 @@ export function registerIpcMainHandlers(): void {
   ipcMain.handle('enableAutoRun', ipcErrorWrapper(enableAutoRun))
   ipcMain.handle('disableAutoRun', ipcErrorWrapper(disableAutoRun))
   ipcMain.handle('getAppConfig', (_e, force) => ipcErrorWrapper(getAppConfig)(force))
+  ipcMain.handle('getAppLanguage', async () =>
+    resolveLanguage((await getAppConfig()).appLanguage, app.getPreferredSystemLanguages())
+  )
   ipcMain.handle('getCachedMihomoLogs', () => getCachedMihomoLogs())
   ipcMain.handle('clearCachedMihomoLogs', () => clearCachedMihomoLogs())
   ipcMain.handle('patchAppConfig', (_e, config) =>
@@ -365,7 +388,7 @@ export function registerIpcMainHandlers(): void {
     ipcErrorWrapper(async () => {
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
-        title: '选择备份位置'
+        title: t('选择备份位置')
       })
       if (result.canceled || !result.filePaths.length) {
         throw new Error('用户取消操作')
@@ -381,7 +404,7 @@ export function registerIpcMainHandlers(): void {
     ipcErrorWrapper(async () => {
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
-        title: '选择备份目录'
+        title: t('选择备份目录')
       })
       if (result.canceled || !result.filePaths.length) {
         throw new Error('用户取消操作')

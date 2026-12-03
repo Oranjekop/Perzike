@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n'
 import { Button, Input, Switch } from '@renderer/components/ui'
 import BasePage from '@renderer/components/base/base-page'
 import SettingCard from '@renderer/components/base/base-setting-card'
@@ -79,7 +80,7 @@ const Sniffer: React.FC = () => {
 
   return (
     <BasePage
-      title="域名嗅探设置"
+      title={t('域名嗅探设置')}
       header={
         changed && (
           <Button
@@ -99,13 +100,13 @@ const Sniffer: React.FC = () => {
               })
             }
           >
-            保存
+            {t('保存')}
           </Button>
         )
       }
     >
       <SettingCard>
-        <SettingItem title="覆盖连接地址" divider>
+        <SettingItem title={t('覆盖连接地址')} divider>
           <Switch
             size="sm"
             isSelected={values.overrideDestination}
@@ -125,7 +126,7 @@ const Sniffer: React.FC = () => {
             }}
           />
         </SettingItem>
-        <SettingItem title="对真实 IP 映射嗅探" divider>
+        <SettingItem title={t('对真实 IP 映射嗅探')} divider>
           <Switch
             size="sm"
             isSelected={values.forceDNSMapping}
@@ -134,7 +135,7 @@ const Sniffer: React.FC = () => {
             }}
           />
         </SettingItem>
-        <SettingItem title="对未映射 IP 地址嗅探" divider>
+        <SettingItem title={t('对未映射 IP 地址嗅探')} divider>
           <Switch
             size="sm"
             isSelected={values.parsePureIP}
@@ -143,56 +144,56 @@ const Sniffer: React.FC = () => {
             }}
           />
         </SettingItem>
-        <SettingItem title="HTTP 端口嗅探" divider>
+        <SettingItem title={t('HTTP 端口嗅探')} divider>
           <Input
             size="sm"
             className="w-[50%]"
-            placeholder="端口号，使用逗号分割多个值"
+            placeholder={t('端口号，使用逗号分割多个值')}
             value={values.sniff.HTTP?.ports.join(',')}
             onValueChange={(v) => handleSniffPortChange('HTTP', v)}
           />
         </SettingItem>
-        <SettingItem title="TLS 端口嗅探" divider>
+        <SettingItem title={t('TLS 端口嗅探')} divider>
           <Input
             size="sm"
             className="w-[50%]"
-            placeholder="端口号，使用逗号分割多个值"
+            placeholder={t('端口号，使用逗号分割多个值')}
             value={values.sniff.TLS?.ports.join(',')}
             onValueChange={(v) => handleSniffPortChange('TLS', v)}
           />
         </SettingItem>
-        <SettingItem title="QUIC 端口嗅探" divider>
+        <SettingItem title={t('QUIC 端口嗅探')} divider>
           <Input
             size="sm"
             className="w-[50%]"
-            placeholder="端口号，使用逗号分割多个值"
+            placeholder={t('端口号，使用逗号分割多个值')}
             value={values.sniff.QUIC?.ports.join(',')}
             onValueChange={(v) => handleSniffPortChange('QUIC', v)}
           />
         </SettingItem>
         <EditableList
-          title="跳过域名嗅探"
+          title={t('跳过域名嗅探')}
           items={values.skipDomain}
           onChange={(list) => setValues({ ...values, skipDomain: list as string[] })}
-          placeholder="例：+.push.apple.com"
+          placeholder={t('例：+.push.apple.com')}
         />
         <EditableList
-          title="强制域名嗅探"
+          title={t('强制域名嗅探')}
           items={values.forceDomain}
           onChange={(list) => setValues({ ...values, forceDomain: list as string[] })}
-          placeholder="例：v2ex.com"
+          placeholder={t('例：v2ex.com')}
         />
         <EditableList
-          title="跳过目标地址嗅探"
+          title={t('跳过目标地址嗅探')}
           items={values.skipDstAddress}
           onChange={(list) => setValues({ ...values, skipDstAddress: list as string[] })}
-          placeholder="例：1.1.1.1/32"
+          placeholder={t('例：1.1.1.1/32')}
         />
         <EditableList
-          title="跳过来源地址嗅探"
+          title={t('跳过来源地址嗅探')}
           items={values.skipSrcAddress}
           onChange={(list) => setValues({ ...values, skipSrcAddress: list as string[] })}
-          placeholder="例：192.168.1.1/24"
+          placeholder={t('例：192.168.1.1/24')}
           divider={false}
         />
       </SettingCard>

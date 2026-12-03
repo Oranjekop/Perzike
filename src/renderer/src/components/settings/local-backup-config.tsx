@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React, { useState } from 'react'
 import SettingCard from '../base/base-setting-card'
 import SettingItem from '../base/base-setting-item'
@@ -17,10 +18,10 @@ const LocalBackupConfig: React.FC = () => {
     setBackuping(true)
     try {
       const savedPath = await localBackup()
-      notify('备份成功', { body: `本地备份已保存到：${savedPath}`, variant: 'success' })
+      notify(t('备份成功'), { body: t('本地备份已保存到：{0}', savedPath), variant: 'success' })
     } catch (e) {
       if (e !== '用户取消操作') {
-        notify('备份失败', { body: `${e}`, variant: 'danger' })
+        notify(t('备份失败'), { body: `${e}`, variant: 'danger' })
       }
     } finally {
       setBackuping(false)
@@ -34,13 +35,13 @@ const LocalBackupConfig: React.FC = () => {
       setBackupDir(backupDir)
       setFilenames(files)
       if (files.length === 0) {
-        notify('没有备份', { body: '所选目录中没有可恢复的备份文件', variant: 'warning' })
+        notify(t('没有备份'), { body: t('所选目录中没有可恢复的备份文件'), variant: 'warning' })
       } else {
         setRestoreOpen(true)
       }
     } catch (e) {
       if (e !== '用户取消操作') {
-        notify('读取失败', { body: `${e}`, variant: 'danger' })
+        notify(t('读取失败'), { body: `${e}`, variant: 'danger' })
       }
     } finally {
       setRestoring(false)
@@ -56,10 +57,10 @@ const LocalBackupConfig: React.FC = () => {
           onClose={() => setRestoreOpen(false)}
         />
       )}
-      <SettingCard title="本地备份">
-        <SettingItem title="导出 / 恢复配置">
+      <SettingCard title={t('本地备份')}>
+        <SettingItem title={t('导出 / 恢复配置')}>
           <div className="text-sm text-default-500 w-[60%] text-right">
-            可将当前配置导出为 zip，也可从本地备份恢复
+            {t('可将当前配置导出为 zip，也可从本地备份恢复')}
           </div>
         </SettingItem>
         <div className="flex justify-between">
@@ -72,7 +73,7 @@ const LocalBackupConfig: React.FC = () => {
             className="mr-1"
             onPress={handleBackup}
           >
-            备份
+            {t('备份')}
           </Button>
           <Button
             isLoading={restoring}
@@ -83,7 +84,7 @@ const LocalBackupConfig: React.FC = () => {
             className="ml-1"
             onPress={handleRestore}
           >
-            恢复
+            {t('恢复')}
           </Button>
         </div>
       </SettingCard>

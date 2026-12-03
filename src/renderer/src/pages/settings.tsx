@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n'
 import { Button } from '@renderer/components/ui'
 import BasePage from '@renderer/components/base/base-page'
 // import { CgWebsite } from 'react-icons/cg'
@@ -16,14 +17,14 @@ import McpConfig from '@renderer/components/settings/mcp-config'
 const Settings: React.FC = () => {
   return (
     <BasePage
-      title="应用设置"
+      title={t('应用设置')}
       header={
         <>
           {/* <Button
             isIconOnly
             size="sm"
             variant="light"
-            title="官方文档"
+            title={t('官方文档')}
             className="app-nodrag"
             onPress={() => {
               window.open('https://')
@@ -36,7 +37,7 @@ const Settings: React.FC = () => {
             size="sm"
             variant="light"
             className="app-nodrag"
-            title="GitHub 仓库"
+            title={t('GitHub 仓库')}
             onPress={() => {
               window.open('https://github.com/Oranjekop/Perzike')
             }}

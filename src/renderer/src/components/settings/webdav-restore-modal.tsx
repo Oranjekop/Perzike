@@ -1,4 +1,12 @@
-import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button } from '@renderer/components/ui'
+import { t } from '../../../../shared/i18n'
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Button
+} from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import { relaunchApp, webdavDelete, webdavRestore } from '@renderer/utils/ipc'
 import { notify } from '@renderer/utils/notification'
@@ -25,10 +33,10 @@ const WebdavRestoreModal: React.FC<Props> = (props) => {
       scrollBehavior="inside"
     >
       <ModalContent>
-        <ModalHeader className="flex app-drag">恢复备份</ModalHeader>
+        <ModalHeader className="flex app-drag">{t('恢复备份')}</ModalHeader>
         <ModalBody>
           {filenames.length === 0 ? (
-            <div className="flex justify-center">还没有备份</div>
+            <div className="flex justify-center">{t('还没有备份')}</div>
           ) : (
             filenames.map((filename) => (
               <div className="flex" key={filename}>
@@ -43,7 +51,7 @@ const WebdavRestoreModal: React.FC<Props> = (props) => {
                       await webdavRestore(filename)
                       await relaunchApp()
                     } catch (e) {
-                      notify(`恢复失败：${e}`, { variant: 'danger' })
+                      notify(t('恢复失败：{0}', e), { variant: 'danger' })
                     } finally {
                       setRestoring(false)
                     }
@@ -61,7 +69,7 @@ const WebdavRestoreModal: React.FC<Props> = (props) => {
                       await webdavDelete(filename)
                       setFilenames(filenames.filter((name) => name !== filename))
                     } catch (e) {
-                      notify(`删除失败：${e}`, { variant: 'danger' })
+                      notify(t('删除失败：{0}', e), { variant: 'danger' })
                     }
                   }}
                 >
@@ -73,7 +81,7 @@ const WebdavRestoreModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter>
           <Button size="sm" onPress={onClose}>
-            关闭
+            {t('关闭')}
           </Button>
         </ModalFooter>
       </ModalContent>

@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React, { forwardRef, useState } from 'react'
 import * as Hero from '@heroui/react'
 import { cn, colorStyle, type Appearance, type Classes } from './shared'
@@ -130,7 +131,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             ref={ref}
             disabled={disabled || isDisabled}
             value={currentValue}
-            aria-label={props['aria-label'] ?? props.title ?? props.placeholder ?? '输入'}
+            aria-label={props['aria-label'] ?? props.title ?? props.placeholder ?? t('输入')}
             onChange={(event) => {
               update(event.target.value)
               onChange?.(event)
@@ -140,7 +141,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           />
           {isClearable && currentValue !== '' ? (
             <Hero.Button
-              aria-label="清除输入"
+              aria-label={t('清除输入')}
               isIconOnly
               variant="ghost"
               className="ui-input-clear"
@@ -183,12 +184,12 @@ export function Switch({
       isSelected={'isSelected' in props ? (props.isSelected ?? false) : undefined}
       size={size}
       onChange={onValueChange}
-      aria-label={props['aria-label'] ?? (typeof children === 'string' ? children : '开关')}
+      aria-label={props['aria-label'] ?? (typeof children === 'string' ? children : t('开关'))}
       className={cn('ui-switch', className, classNames.base)}
       style={colorStyle(color)}
     >
       <Hero.Switch.Content
-        aria-label={props['aria-label'] ?? (typeof children === 'string' ? children : '开关')}
+        aria-label={props['aria-label'] ?? (typeof children === 'string' ? children : t('开关'))}
       >
         <Hero.Switch.Control data-slot="wrapper" className={classNames.wrapper}>
           <Hero.Switch.Thumb data-slot="thumb" className={classNames.thumb} />
@@ -247,7 +248,7 @@ export function RadioGroup({
     <Hero.RadioGroup
       {...props}
       onChange={onValueChange}
-      aria-label={props['aria-label'] ?? '布局'}
+      aria-label={props['aria-label'] ?? t('布局')}
       className={cn('ui-radio-group', className)}
     />
   )

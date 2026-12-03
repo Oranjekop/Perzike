@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React from 'react'
 import * as Hero from '@heroui/react'
 import { cn, colorStyle, elements, type Appearance, type Classes } from './shared'
@@ -36,7 +37,7 @@ export function Select({
   onSelectionChange,
   disallowEmptySelection,
   isDisabled,
-  'aria-label': label = '选择',
+  'aria-label': label = t('选择'),
   ...appearance
 }: SelectProps): React.JSX.Element {
   const items = elements<ItemProps>(children)
@@ -66,7 +67,7 @@ export function Select({
         className={cn('ui-select-trigger bg-default-100', classNames.trigger)}
       >
         <Hero.Select.Value className="ui-select-value" />
-        <Hero.Select.Indicator />
+        <Hero.Select.Indicator className="ui-select-indicator" />
       </Hero.Select.Trigger>
       <Hero.Select.Popover data-slot="content" className="ui-popover ui-select-popover">
         <Hero.ListBox className="ui-list-box">
@@ -156,7 +157,7 @@ export function Tabs({
           not v3's additional masked horizontal scroller. */}
       <div className="ui-tabs-container">
         <Hero.Tabs.List
-          aria-label={props['aria-label'] ?? '选项'}
+          aria-label={props['aria-label'] ?? t('选项')}
           data-slot="tabList"
           className={cn(
             'ui-tabs-list',
@@ -304,9 +305,9 @@ export function DropdownMenu({
     <Hero.Dropdown.Popover data-slot="content" className="ui-popover">
       <Hero.Dropdown.Menu
         {...props}
-        aria-label={props['aria-label'] ?? '操作菜单'}
+        aria-label={props['aria-label'] ?? t('操作菜单')}
         className={cn('ui-list-box', className)}
-        renderEmptyState={() => emptyContent ?? '没有可用选项'}
+        renderEmptyState={() => emptyContent ?? t('没有可用选项')}
       >
         {elements<DropdownItemProps>(children).map((item, index) => (
           <Hero.Dropdown.Item

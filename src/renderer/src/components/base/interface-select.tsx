@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React, { useEffect, useState } from 'react'
 import { Select, SelectItem } from '@renderer/components/ui'
 import { getInterfaces } from '@renderer/utils/ipc'
@@ -24,7 +25,7 @@ const InterfaceSelect: React.FC<{
       disallowEmptySelection={true}
       onSelectionChange={(v) => onChange(v.currentKey as string)}
     >
-      <SelectItem key="">禁用</SelectItem>
+      <SelectItem key="">{t('禁用')}</SelectItem>
       <>
         {ifaces.map((name) => (
           <SelectItem key={name}>{name}</SelectItem>

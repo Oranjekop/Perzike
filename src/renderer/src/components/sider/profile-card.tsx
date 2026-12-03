@@ -1,3 +1,4 @@
+import { getLanguage, shortLabel, t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import {
   Button,
@@ -24,7 +25,7 @@ import { useAppConfig } from '@renderer/hooks/use-app-config'
 import { TiFolder } from 'react-icons/ti'
 
 dayjs.extend(relativeTime)
-dayjs.locale('zh-cn')
+dayjs.locale(getLanguage() === 'zh-CN' ? 'zh-cn' : 'en')
 
 interface Props {
   iconOnly?: boolean
@@ -59,7 +60,7 @@ const ProfileCard: React.FC<Props> = (props) => {
   const info = items?.find((item) => item.id === current) ?? {
     id: 'default',
     type: 'local',
-    name: '空白订阅'
+    name: t('空白订阅')
   }
 
   const extra = info?.extra
@@ -70,7 +71,7 @@ const ProfileCard: React.FC<Props> = (props) => {
     return (
       <div className={`${profileCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label="订阅管理"
+          label={t('订阅管理')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -115,7 +116,7 @@ const ProfileCard: React.FC<Props> = (props) => {
                 <Button
                   isIconOnly
                   size="sm"
-                  title="查看当前运行时配置"
+                  title={t('查看当前运行时配置')}
                   variant="light"
                   color="default"
                   onPress={() => {
@@ -162,7 +163,7 @@ const ProfileCard: React.FC<Props> = (props) => {
                       await patchAppConfig({ profileDisplayDate: 'update' })
                     }}
                   >
-                    {extra.expire ? dayjs.unix(extra.expire).format('YYYY-MM-DD') : '长期有效'}
+                    {extra.expire ? dayjs.unix(extra.expire).format('YYYY-MM-DD') : t('长期有效')}
                   </Button>
                 ) : (
                   <Button
@@ -189,7 +190,7 @@ const ProfileCard: React.FC<Props> = (props) => {
                   variant="bordered"
                   className={`${match ? 'text-primary-foreground border-primary-foreground' : 'border-primary text-primary'}`}
                 >
-                  远程
+                  {t('远程')}
                 </Chip>
                 <small>{dayjs(info.updated).fromNow()}</small>
               </div>
@@ -203,7 +204,7 @@ const ProfileCard: React.FC<Props> = (props) => {
                   variant="bordered"
                   className={`${match ? 'text-primary-foreground border-primary-foreground' : 'border-primary text-primary'}`}
                 >
-                  本地
+                  {t('本地')}
                 </Chip>
               </div>
             )}
@@ -241,7 +242,7 @@ const ProfileCard: React.FC<Props> = (props) => {
                 className="bg-transparent"
                 variant="flat"
                 color="default"
-                title="查看当前运行时配置"
+                title={t('查看当前运行时配置')}
                 onPress={() => {
                   setShowRuntimeConfig(true)
                 }}
@@ -254,9 +255,10 @@ const ProfileCard: React.FC<Props> = (props) => {
           </CardBody>
           <CardFooter className="pt-1">
             <h3
+              title={t('订阅管理')}
               className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
             >
-              订阅管理
+              {shortLabel('订阅管理')}
             </h3>
           </CardFooter>
         </Card>

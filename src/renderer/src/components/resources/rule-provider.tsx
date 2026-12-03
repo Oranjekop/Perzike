@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   mihomoRuleProviders,
   mihomoUpdateRuleProviders,
@@ -78,7 +79,7 @@ const RuleProvider: React.FC = () => {
       await mihomoUpdateRuleProviders(name)
       mutate()
     } catch (e) {
-      notify(`${name} 更新失败\n${e}`, { variant: 'danger' })
+      notify(t('{0} 更新失败\n{1}', name, e), { variant: 'danger' })
     } finally {
       setUpdating((prev) => {
         prev[index] = false
@@ -112,7 +113,7 @@ const RuleProvider: React.FC = () => {
           }
         />
       )}
-      <SettingItem title="规则集合" divider>
+      <SettingItem title={t('规则集合')} divider>
         <Button
           size="sm"
           color="primary"
@@ -122,7 +123,7 @@ const RuleProvider: React.FC = () => {
             })
           }}
         >
-          更新全部
+          {t('更新全部')}
         </Button>
       </SettingItem>
       {providers.map((provider, index) => (
@@ -140,7 +141,7 @@ const RuleProvider: React.FC = () => {
               {provider.format !== 'MrsRule' && provider.vehicleType !== 'Inline' && (
                 <Button
                   isIconOnly
-                  title={provider.vehicleType == 'File' ? '编辑' : '查看'}
+                  title={provider.vehicleType == 'File' ? t('编辑') : t('查看')}
                   color="primary"
                   variant="flat"
                   className="ml-2"
@@ -165,7 +166,7 @@ const RuleProvider: React.FC = () => {
               )}
               <Button
                 isIconOnly
-                title="更新"
+                title={t('更新')}
                 color="primary"
                 variant="flat"
                 className="ml-2"

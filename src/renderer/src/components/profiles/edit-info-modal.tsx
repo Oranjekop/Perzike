@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   cn,
   Modal,
@@ -74,9 +75,11 @@ const EditInfoModal: React.FC<Props> = (props) => {
       scrollBehavior="inside"
     >
       <ModalContent>
-        <ModalHeader className="flex app-drag">{item.id ? '编辑信息' : '导入远程配置'}</ModalHeader>
+        <ModalHeader className="flex app-drag">
+          {item.id ? t('编辑信息') : t('导入远程配置')}
+        </ModalHeader>
         <ModalBody className="profile-editor-body">
-          <SettingItem title="名称">
+          <SettingItem title={t('名称')}>
             <Input
               size="sm"
               className={cn(inputWidth)}
@@ -88,7 +91,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
           </SettingItem>
           {values.type === 'remote' && (
             <>
-              <SettingItem title="订阅地址">
+              <SettingItem title={t('订阅地址')}>
                 <Input
                   size="sm"
                   className={cn(inputWidth)}
@@ -98,7 +101,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
                   }}
                 />
               </SettingItem>
-              <SettingItem title="证书指纹">
+              <SettingItem title={t('证书指纹')}>
                 <Input
                   size="sm"
                   className={cn(inputWidth)}
@@ -108,7 +111,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
                   }}
                 />
               </SettingItem>
-              <SettingItem title="指定 UA">
+              <SettingItem title={t('指定 UA')}>
                 <Input
                   size="sm"
                   className={cn(inputWidth)}
@@ -118,7 +121,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
                   }}
                 />
               </SettingItem>
-              <SettingItem title="验证订阅格式">
+              <SettingItem title={t('验证订阅格式')}>
                 <Switch
                   size="sm"
                   isSelected={values.verify ?? false}
@@ -127,7 +130,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
                   }}
                 />
               </SettingItem>
-              <SettingItem title="使用代理更新">
+              <SettingItem title={t('使用代理更新')}>
                 <Switch
                   size="sm"
                   isSelected={values.useProxy ?? false}
@@ -136,7 +139,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
                   }}
                 />
               </SettingItem>
-              <SettingItem title="自动更新">
+              <SettingItem title={t('自动更新')}>
                 <Switch
                   size="sm"
                   isSelected={values.autoUpdate ?? false}
@@ -147,10 +150,10 @@ const EditInfoModal: React.FC<Props> = (props) => {
               </SettingItem>
               {values.autoUpdate && (
                 <SettingItem
-                  title="更新间隔（分钟）"
+                  title={t('更新间隔（分钟）')}
                   actions={
                     values.locked && (
-                      <Tooltip content="当前更新间隔由远程管理">
+                      <Tooltip content={t('当前更新间隔由远程管理')}>
                         <Button isIconOnly size="sm" variant="light">
                           <IoIosHelpCircle className="text-lg" />
                         </Button>
@@ -172,7 +175,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
               )}
             </>
           )}
-          <SettingItem title="覆写">
+          <SettingItem title={t('覆写')}>
             <div
               className={cn(inputWidth, 'profile-overrides flex flex-col gap-2 max-w-full min-w-0')}
             >
@@ -182,7 +185,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
                   return (
                     <div className="flex" key={i.id}>
                       <Button disabled fullWidth variant="flat" size="sm">
-                        {i.name} (全局)
+                        {i.name} {t('(全局)')}
                       </Button>
                     </div>
                   )
@@ -219,7 +222,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
                   </Button>
                 </DropdownTrigger>
                 <DropdownMenu
-                  emptyContent="没有可用的覆写"
+                  emptyContent={t('没有可用的覆写')}
                   onAction={(key) => {
                     setValues({
                       ...values,
@@ -239,10 +242,10 @@ const EditInfoModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter>
           <Button size="sm" onPress={onClose}>
-            取消
+            {t('取消')}
           </Button>
           <Button size="sm" color="primary" onPress={onSave}>
-            {item.id ? '保存' : '导入'}
+            {item.id ? t('保存') : t('导入')}
           </Button>
         </ModalFooter>
       </ModalContent>

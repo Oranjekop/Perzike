@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n'
 import { getAppConfig } from '../config'
 import dayjs from 'dayjs'
 import AdmZip from 'adm-zip'
@@ -153,13 +154,13 @@ export async function localBackup(targetPath: string): Promise<string> {
     await fs.access(targetPath, (await import('fs')).constants.W_OK)
     const stat = await fs.stat(targetPath)
     if (!stat.isDirectory()) {
-      throw new Error('目标路径必须是目录')
+      throw new Error(t('目标路径必须是目录'))
     }
   } catch (error) {
-    if (error instanceof Error && error.message === '目标路径必须是目录') {
+    if (error instanceof Error && error.message === t('目标路径必须是目录')) {
       throw error
     }
-    throw new Error('目标目录不可写或不存在')
+    throw new Error(t('目标目录不可写或不存在'))
   }
 
   const zip = new AdmZip()
@@ -201,7 +202,7 @@ export async function localBackup(targetPath: string): Promise<string> {
   }
 
   if (!hasContent) {
-    throw new Error('没有可备份的内容')
+    throw new Error(t('没有可备份的内容'))
   }
 
   const zipFileName = `${process.platform}_${dayjs().format('YYYY-MM-DD_HH-mm-ss')}.zip`
@@ -218,11 +219,11 @@ export async function localRestore(zipPath: string): Promise<void> {
   try {
     await fs.access(zipPath)
   } catch {
-    throw new Error('备份文件不存在')
+    throw new Error(t('备份文件不存在'))
   }
 
   if (!zipPath.toLowerCase().endsWith('.zip')) {
-    throw new Error('只支持 .zip 格式的备份文件')
+    throw new Error(t('只支持 .zip 格式的备份文件'))
   }
 
   const zip = new AdmZip(await fs.readFile(zipPath))
@@ -315,10 +316,10 @@ export async function localRestore(zipPath: string): Promise<void> {
       try {
         const result = await dialog.showMessageBox({
           type: 'error',
-          title: '恢复失败',
-          message: '配置恢复失败且自动回滚失败',
+          title: t('恢复失败'),
+          message: t('配置恢复失败且自动回滚失败'),
           detail: `您的原始配置已备份至:\n${backupDir}\n\n点击"打开目录"查看备份文件，您可以手动将其中的文件复制回应用数据目录进行恢复。`,
-          buttons: ['打开目录', '关闭']
+          buttons: [t('打开目录'), t('关闭')]
         })
         if (result.response === 0) {
           await shell.openPath(backupDir)
@@ -342,18 +343,18 @@ export async function listLocalBackups(backupDir: string): Promise<string[]> {
   try {
     const stat = await fs.stat(backupDir)
     if (!stat.isDirectory()) {
-      throw new Error('指定的路径不是目录')
+      throw new Error(t('指定的路径不是目录'))
     }
     const files = await fs.readdir(backupDir)
     return files.filter((file) => backupFilePattern.test(file)).sort((a, b) => b.localeCompare(a))
   } catch (error: unknown) {
     if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
-      throw new Error('备份目录不存在')
+      throw new Error(t('备份目录不存在'))
     }
-    if (error instanceof Error && error.message === '指定的路径不是目录') {
+    if (error instanceof Error && error.message === t('指定的路径不是目录')) {
       throw error
     }
-    throw new Error('无法读取备份目录')
+    throw new Error(t('无法读取备份目录'))
   }
 }
 

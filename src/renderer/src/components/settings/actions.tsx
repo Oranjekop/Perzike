@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import { Button, Input, Tooltip } from '@renderer/components/ui'
 import SettingCard from '../base/base-setting-card'
 import SettingItem from '../base/base-setting-item'
@@ -94,38 +95,38 @@ const Actions: React.FC = () => {
       {confirmOpen && (
         <ConfirmModal
           onChange={setConfirmOpen}
-          title="确认删除配置？"
+          title={t('确认删除配置？')}
           description={
             <>
-              ⚠️ 删除配置，
-              <span className="text-red-500">操作不可撤销</span>
+              {t('⚠️ 删除配置，')}
+              <span className="text-red-500">{t('操作不可撤销')}</span>
             </>
           }
-          confirmText="确认删除"
-          cancelText="取消"
+          confirmText={t('确认删除')}
+          cancelText={t('取消')}
           onConfirm={resetAppConfig}
         />
       )}
       <SettingCard>
-        <SettingItem title="打开引导页面" divider>
+        <SettingItem title={t('打开引导页面')} divider>
           <Button size="sm" color="primary" onPress={() => startTour(navigate)}>
-            打开引导页面
+            {t('打开引导页面')}
           </Button>
         </SettingItem>
-        <SettingItem title="GitHub 更新令牌" divider>
+        <SettingItem title={t('GitHub 更新令牌')} divider>
           <div className="flex min-w-0 items-center gap-2">
             <Input
-              aria-label="GitHub 更新令牌"
+              aria-label={t('GitHub 更新令牌')}
               size="sm"
               type="password"
               autoComplete="off"
-              placeholder={tokenConfigured ? '已配置' : '可选'}
+              placeholder={tokenConfigured ? t('已配置') : t('可选')}
               value={updateToken}
               onValueChange={setUpdateToken}
             />
             {tokenConfigured && (
               <Button size="sm" isDisabled={savingToken} onPress={() => changeUpdateToken('')}>
-                清除
+                {t('清除')}
               </Button>
             )}
             <Button
@@ -134,11 +135,11 @@ const Actions: React.FC = () => {
               isDisabled={!updateToken.trim() || savingToken}
               onPress={() => changeUpdateToken(updateToken)}
             >
-              保存
+              {t('保存')}
             </Button>
           </div>
         </SettingItem>
-        <SettingItem title="检查更新" divider>
+        <SettingItem title={t('检查更新')} divider>
           <Button
             size="sm"
             color="primary"
@@ -152,7 +153,7 @@ const Actions: React.FC = () => {
                   setChangelog(version.changelog)
                   setOpenUpdate(true)
                 } else {
-                  notify('当前已是最新版本', { body: '无需更新', variant: 'success' })
+                  notify(t('当前已是最新版本'), { body: t('无需更新'), variant: 'success' })
                 }
               } catch (e) {
                 notify(e, { variant: 'danger' })
@@ -161,13 +162,13 @@ const Actions: React.FC = () => {
               }
             }}
           >
-            检查更新
+            {t('检查更新')}
           </Button>
         </SettingItem>
         <SettingItem
-          title="重置软件"
+          title={t('重置软件')}
           actions={
-            <Tooltip content="删除所有配置，将软件恢复初始状态">
+            <Tooltip content={t('删除所有配置，将软件恢复初始状态')}>
               <Button isIconOnly size="sm" variant="light">
                 <IoIosHelpCircle className="text-lg" />
               </Button>
@@ -176,13 +177,13 @@ const Actions: React.FC = () => {
           divider
         >
           <Button size="sm" color="primary" onPress={() => setConfirmOpen(true)}>
-            重置软件
+            {t('重置软件')}
           </Button>
         </SettingItem>
         <SettingItem
-          title="清除缓存"
+          title={t('清除缓存')}
           actions={
-            <Tooltip content="清除软件渲染进程缓存">
+            <Tooltip content={t('清除软件渲染进程缓存')}>
               <Button isIconOnly size="sm" variant="light">
                 <IoIosHelpCircle className="text-lg" />
               </Button>
@@ -191,13 +192,13 @@ const Actions: React.FC = () => {
           divider
         >
           <Button size="sm" color="primary" onPress={() => localStorage.clear()}>
-            清除缓存
+            {t('清除缓存')}
           </Button>
         </SettingItem>
         <SettingItem
-          title="创建堆快照"
+          title={t('创建堆快照')}
           actions={
-            <Tooltip content="创建主进程堆快照，用于排查内存问题">
+            <Tooltip content={t('创建主进程堆快照，用于排查内存问题')}>
               <Button isIconOnly size="sm" variant="light">
                 <IoIosHelpCircle className="text-lg" />
               </Button>
@@ -206,13 +207,13 @@ const Actions: React.FC = () => {
           divider
         >
           <Button size="sm" color="primary" onPress={createHeapSnapshot}>
-            创建堆快照
+            {t('创建堆快照')}
           </Button>
         </SettingItem>
         <SettingItem
-          title="保留内核退出"
+          title={t('保留内核退出')}
           actions={
-            <Tooltip content="完全退出软件，只保留内核进程">
+            <Tooltip content={t('完全退出软件，只保留内核进程')}>
               <Button isIconOnly size="sm" variant="light">
                 <IoIosHelpCircle className="text-lg" />
               </Button>
@@ -221,16 +222,16 @@ const Actions: React.FC = () => {
           divider
         >
           <Button size="sm" color="primary" onPress={quitWithoutCore}>
-            退出
+            {t('退出')}
           </Button>
         </SettingItem>
-        <SettingItem title="退出应用" divider>
+        <SettingItem title={t('退出应用')} divider>
           <Button size="sm" color="primary" onPress={quitApp}>
-            退出应用
+            {t('退出应用')}
           </Button>
         </SettingItem>
         {window.api.canUninstall && (
-          <SettingItem title="卸载 Perzike" divider>
+          <SettingItem title={t('卸载 Perzike')} divider>
             <Button
               size="sm"
               color="danger"
@@ -242,11 +243,11 @@ const Actions: React.FC = () => {
                 }
               }}
             >
-              卸载…
+              {t('卸载…')}
             </Button>
           </SettingItem>
         )}
-        <SettingItem title="应用版本">
+        <SettingItem title={t('应用版本')}>
           <div>v{version}</div>
         </SettingItem>
       </SettingCard>

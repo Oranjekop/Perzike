@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import React from 'react'
@@ -33,7 +34,7 @@ const OverrideCard: React.FC<Props> = (props) => {
     return (
       <div className={`${overrideCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label="覆写"
+          label={t('覆写')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -82,7 +83,7 @@ const OverrideCard: React.FC<Props> = (props) => {
           <h3
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            覆写
+            {t('覆写')}
           </h3>
         </CardFooter>
       </Card>

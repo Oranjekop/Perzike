@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import { useEffect, useState } from 'react'
 import { Button, Input, Select, SelectItem, Switch, Tooltip } from '@renderer/components/ui'
 import { IoIosHelpCircle } from 'react-icons/io'
@@ -40,11 +41,13 @@ const LogSetting: React.FC = () => {
   }
 
   return (
-    <SettingCard title="日志设置">
+    <SettingCard title={t('日志设置')}>
       <SettingItem
-        title="保存日志"
+        title={t('保存日志')}
         actions={
-          <Tooltip content="关闭后将停止写入本地日志文件，实时日志页面仍可继续查看当前会话日志">
+          <Tooltip
+            content={t('关闭后将停止写入本地日志文件，实时日志页面仍可继续查看当前会话日志')}
+          >
             <Button isIconOnly size="sm" variant="light">
               <IoIosHelpCircle className="text-lg" />
             </Button>
@@ -60,7 +63,7 @@ const LogSetting: React.FC = () => {
           }}
         />
       </SettingItem>
-      <SettingItem title="日志保留天数" divider>
+      <SettingItem title={t('日志保留天数')} divider>
         <div className="flex">
           {saveLogs && maxLogDaysInput !== maxLogDays && (
             <Button
@@ -71,14 +74,14 @@ const LogSetting: React.FC = () => {
                 patchAppConfig({ maxLogDays: maxLogDaysInput })
               }}
             >
-              确认
+              {t('确认')}
             </Button>
           )}
           <Input
             size="sm"
             type="number"
             className="w-25"
-            endContent="天"
+            endContent={t('天')}
             value={maxLogDaysInput.toString()}
             min={1}
             isDisabled={!saveLogs}
@@ -89,9 +92,9 @@ const LogSetting: React.FC = () => {
         </div>
       </SettingItem>
       <SettingItem
-        title="单文件日志上限"
+        title={t('单文件日志上限')}
         actions={
-          <Tooltip content="仅影响本地日志文件，超过大小上限后会自动删除最早的日志行">
+          <Tooltip content={t('仅影响本地日志文件，超过大小上限后会自动删除最早的日志行')}>
             <Button isIconOnly size="sm" variant="light">
               <IoIosHelpCircle className="text-lg" />
             </Button>
@@ -109,7 +112,7 @@ const LogSetting: React.FC = () => {
                 patchAppConfig({ maxLogFileSizeMB: maxLogFileSizeMBInput })
               }}
             >
-              确认
+              {t('确认')}
             </Button>
           )}
           <Input
@@ -127,9 +130,9 @@ const LogSetting: React.FC = () => {
         </div>
       </SettingItem>
       <SettingItem
-        title="实时日志缓存数"
+        title={t('实时日志缓存数')}
         actions={
-          <Tooltip content="仅影响应用内实时日志页面保留的条数，不影响本地日志文件">
+          <Tooltip content={t('仅影响应用内实时日志页面保留的条数，不影响本地日志文件')}>
             <Button isIconOnly size="sm" variant="light">
               <IoIosHelpCircle className="text-lg" />
             </Button>
@@ -147,14 +150,14 @@ const LogSetting: React.FC = () => {
                 patchAppConfig({ maxLogEntries: maxLogEntriesInput })
               }}
             >
-              确认
+              {t('确认')}
             </Button>
           )}
           <Input
             size="sm"
             type="number"
             className="w-25"
-            endContent="条"
+            endContent={t('条')}
             value={maxLogEntriesInput.toString()}
             min={1}
             onValueChange={(value) => {
@@ -163,7 +166,7 @@ const LogSetting: React.FC = () => {
           />
         </div>
       </SettingItem>
-      <SettingItem title="日志等级">
+      <SettingItem title={t('日志等级')}>
         <Select
           classNames={{ trigger: 'data-[hovered=true]:bg-default-200' }}
           className="w-25"
@@ -174,11 +177,11 @@ const LogSetting: React.FC = () => {
             onChangeNeedRestart({ 'log-level': value.currentKey as LogLevel })
           }
         >
-          <SelectItem key="silent">静默</SelectItem>
-          <SelectItem key="error">错误</SelectItem>
-          <SelectItem key="warning">警告</SelectItem>
-          <SelectItem key="info">信息</SelectItem>
-          <SelectItem key="debug">调试</SelectItem>
+          <SelectItem key="silent">{t('静默')}</SelectItem>
+          <SelectItem key="error">{t('错误')}</SelectItem>
+          <SelectItem key="warning">{t('警告')}</SelectItem>
+          <SelectItem key="info">{t('信息')}</SelectItem>
+          <SelectItem key="debug">{t('调试')}</SelectItem>
         </Select>
       </SettingItem>
     </SettingCard>

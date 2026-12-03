@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import { Button, Input } from '@renderer/components/ui'
 import SettingCard from '../base/base-setting-card'
 import SettingItem from '../base/base-setting-item'
@@ -55,8 +56,8 @@ const ShortcutConfig: React.FC = () => {
   } = appConfig || {}
 
   return (
-    <SettingCard title="快捷键设置">
-      <SettingItem title="打开/关闭窗口" divider>
+    <SettingCard title={t('快捷键设置')}>
+      <SettingItem title={t('打开/关闭窗口')} divider>
         <div className="flex justify-end w-[60%]">
           <ShortcutInput
             value={showWindowShortcut}
@@ -65,7 +66,7 @@ const ShortcutConfig: React.FC = () => {
           />
         </div>
       </SettingItem>
-      <SettingItem title="打开/关闭悬浮窗" divider>
+      <SettingItem title={t('打开/关闭悬浮窗')} divider>
         <div className="flex justify-end w-[60%]">
           <ShortcutInput
             value={showFloatingWindowShortcut}
@@ -74,7 +75,7 @@ const ShortcutConfig: React.FC = () => {
           />
         </div>
       </SettingItem>
-      <SettingItem title="打开/关闭系统代理" divider>
+      <SettingItem title={t('打开/关闭系统代理')} divider>
         <div className="flex justify-end w-[60%]">
           <ShortcutInput
             value={triggerSysProxyShortcut}
@@ -83,7 +84,7 @@ const ShortcutConfig: React.FC = () => {
           />
         </div>
       </SettingItem>
-      <SettingItem title="打开/关闭虚拟网卡" divider>
+      <SettingItem title={t('打开/关闭虚拟网卡')} divider>
         <div className="flex justify-end w-[60%]">
           <ShortcutInput
             value={triggerTunShortcut}
@@ -92,7 +93,7 @@ const ShortcutConfig: React.FC = () => {
           />
         </div>
       </SettingItem>
-      <SettingItem title="切换规则模式" divider>
+      <SettingItem title={t('切换规则模式')} divider>
         <div className="flex justify-end w-[60%]">
           <ShortcutInput
             value={ruleModeShortcut}
@@ -101,7 +102,7 @@ const ShortcutConfig: React.FC = () => {
           />
         </div>
       </SettingItem>
-      <SettingItem title="切换全局模式" divider>
+      <SettingItem title={t('切换全局模式')} divider>
         <div className="flex justify-end w-[60%]">
           <ShortcutInput
             value={globalModeShortcut}
@@ -110,7 +111,7 @@ const ShortcutConfig: React.FC = () => {
           />
         </div>
       </SettingItem>
-      <SettingItem title="切换直连模式" divider>
+      <SettingItem title={t('切换直连模式')} divider>
         <div className="flex justify-end w-[60%]">
           <ShortcutInput
             value={directModeShortcut}
@@ -119,7 +120,7 @@ const ShortcutConfig: React.FC = () => {
           />
         </div>
       </SettingItem>
-      <SettingItem title="保留内核退出" divider>
+      <SettingItem title={t('保留内核退出')} divider>
         <div className="flex justify-end w-[60%]">
           <ShortcutInput
             value={quitWithoutCoreShortcut}
@@ -128,7 +129,7 @@ const ShortcutConfig: React.FC = () => {
           />
         </div>
       </SettingItem>
-      <SettingItem title="重启应用">
+      <SettingItem title={t('重启应用')}>
         <div className="flex justify-end w-[60%]">
           <ShortcutInput
             value={restartAppShortcut}
@@ -215,18 +216,18 @@ const ShortcutInput: React.FC<{
                 await patchAppConfig({ [action]: inputValue })
                 window.electron.ipcRenderer.send('updateTrayMenu')
               } else {
-                notify('快捷键注册失败', { variant: 'danger' })
+                notify(t('快捷键注册失败'), { variant: 'danger' })
               }
             } catch (e) {
-              notify(`快捷键注册失败：${e}`, { variant: 'danger' })
+              notify(t('快捷键注册失败：{0}', e), { variant: 'danger' })
             }
           }}
         >
-          确认
+          {t('确认')}
         </Button>
       )}
       <Input
-        placeholder="点击输入快捷键"
+        placeholder={t('点击输入快捷键')}
         onKeyDown={(e: KeyboardEvent): void => {
           parseShortcut(e, setInputValue)
         }}

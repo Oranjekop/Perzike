@@ -1,5 +1,13 @@
+import { t } from '../../../../shared/i18n'
 import React from 'react'
-import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button } from '@renderer/components/ui'
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Button
+} from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 
 export interface ConfirmButton {
@@ -24,10 +32,10 @@ interface Props {
 const ConfirmModal: React.FC<Props> = (props) => {
   const {
     onChange,
-    title = '请确认',
+    title = t('请确认'),
     description,
-    confirmText = '确认',
-    cancelText = '取消',
+    confirmText = t('确认'),
+    cancelText = t('取消'),
     onConfirm,
     buttons,
     className

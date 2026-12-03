@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n'
 import {
   Button,
   Checkbox,
@@ -84,7 +85,7 @@ const Profiles: React.FC = () => {
     const items: { icon?: ReactNode; key: string; children: ReactNode; divider: boolean }[] = [
       {
         key: 'open-substore',
-        children: '访问 Sub-Store',
+        children: t('访问 Sub-Store'),
         icon: <SubStoreIcon className="text-lg" />,
         divider:
           (Boolean(subs) && subs.length > 0) || (Boolean(collections) && collections.length > 0)
@@ -198,10 +199,10 @@ const Profiles: React.FC = () => {
             const content = await readTextFile(path)
             await addProfileItem({ name: file.name, type: 'local', file: content })
           } catch (e) {
-            notify('文件导入失败' + e, { variant: 'danger' })
+            notify(t('文件导入失败') + e, { variant: 'danger' })
           }
         } else {
-          notify('不支持的文件类型', { variant: 'danger' })
+          notify(t('不支持的文件类型'), { variant: 'danger' })
         }
       }
       setFileOver(false)
@@ -220,12 +221,12 @@ const Profiles: React.FC = () => {
   return (
     <BasePage
       ref={pageRef}
-      title="订阅管理"
+      title={t('订阅管理')}
       header={
         <>
           <Button
             size="sm"
-            title="更新全部订阅"
+            title={t('更新全部订阅')}
             className="app-nodrag"
             variant="light"
             isIconOnly
@@ -247,7 +248,7 @@ const Profiles: React.FC = () => {
           </Button>
           <Button
             size="sm"
-            title="订阅设置"
+            title={t('订阅设置')}
             className="app-nodrag"
             variant="light"
             isIconOnly
@@ -301,7 +302,7 @@ const Profiles: React.FC = () => {
                   checked={useProxy}
                   onValueChange={setUseProxy}
                 >
-                  代理
+                  {t('代理')}
                 </Checkbox>
               </>
             }
@@ -315,7 +316,7 @@ const Profiles: React.FC = () => {
             isLoading={importing}
             onPress={() => handleImport(url)}
           >
-            导入
+            {t('导入')}
           </Button>
           {useSubStore && (
             <Dropdown
@@ -418,7 +419,7 @@ const Profiles: React.FC = () => {
                   case 'new': {
                     {
                       await addProfileItem({
-                        name: '新配置',
+                        name: t('新配置'),
                         type: 'local',
                         file: 'proxies: []\nproxy-groups: []\nrules: []'
                       })
@@ -441,9 +442,9 @@ const Profiles: React.FC = () => {
                 }
               }}
             >
-              <DropdownItem key="open">打开本地配置</DropdownItem>
-              <DropdownItem key="new">新建本地配置</DropdownItem>
-              <DropdownItem key="import">导入远程配置</DropdownItem>
+              <DropdownItem key="open">{t('打开本地配置')}</DropdownItem>
+              <DropdownItem key="new">{t('新建本地配置')}</DropdownItem>
+              <DropdownItem key="import">{t('导入远程配置')}</DropdownItem>
             </DropdownMenu>
           </Dropdown>
         </div>

@@ -1,7 +1,15 @@
+import { t } from '../../../../shared/i18n'
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from 'react'
 import { dump, load } from 'js-yaml'
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@renderer/components/ui'
+import {
+  Button,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader
+} from '@renderer/components/ui'
 import { BaseEditor } from '../base/base-editor-lazy'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import { notify } from '@renderer/utils/notification'
@@ -29,10 +37,10 @@ const ByPassEditorModal: React.FC<Props> = (props) => {
       if (parsed && Array.isArray(parsed.bypass)) {
         onConfirm(parsed.bypass)
       } else {
-        notify('YAML 格式错误', { variant: 'danger' })
+        notify(t('YAML 格式错误'), { variant: 'danger' })
       }
     } catch (e) {
-      notify('YAML 解析失败：' + e, { variant: 'danger' })
+      notify(t('YAML 解析失败：') + e, { variant: 'danger' })
     }
   }
 
@@ -51,7 +59,7 @@ const ByPassEditorModal: React.FC<Props> = (props) => {
       scrollBehavior="inside"
     >
       <ModalContent className="h-full w-[calc(100%-100px)]">
-        <ModalHeader className="flex pb-0 app-drag">编辑绕过列表 (YAML)</ModalHeader>
+        <ModalHeader className="flex pb-0 app-drag">{t('编辑绕过列表 (YAML)')}</ModalHeader>
         <ModalBody className="h-full">
           <BaseEditor
             language="yaml"
@@ -61,10 +69,10 @@ const ByPassEditorModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter className="pt-0">
           <Button size="sm" onPress={onCancel}>
-            取消
+            {t('取消')}
           </Button>
           <Button size="sm" color="primary" onPress={handleConfirm}>
-            确认
+            {t('确认')}
           </Button>
         </ModalFooter>
       </ModalContent>

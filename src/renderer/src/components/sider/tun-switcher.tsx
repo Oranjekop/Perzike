@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import { useControledMihomoConfig } from '@renderer/hooks/use-controled-mihomo-config'
@@ -56,9 +57,9 @@ const TunSwitcher: React.FC<Props> = (props) => {
       <div className={`${tunCardStatus} flex justify-center`}>
         <SidebarNavButton
           control={
-            <BorderSwitch aria-label="虚拟网卡" isSelected={enable} onValueChange={onChange} />
+            <BorderSwitch aria-label={t('虚拟网卡')} isSelected={enable} onValueChange={onChange} />
           }
-          label="虚拟网卡"
+          label={t('虚拟网卡')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
@@ -112,7 +113,7 @@ const TunSwitcher: React.FC<Props> = (props) => {
           <h3
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            虚拟网卡
+            {t('虚拟网卡')}
           </h3>
         </CardFooter>
       </Card>

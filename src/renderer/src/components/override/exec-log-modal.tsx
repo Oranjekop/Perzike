@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import {
   Modal,
   ModalContent,
@@ -40,7 +41,7 @@ const ExecLogModal: React.FC<Props> = (props) => {
       scrollBehavior="inside"
     >
       <ModalContent>
-        <ModalHeader className="flex app-drag">执行日志</ModalHeader>
+        <ModalHeader className="flex app-drag">{t('执行日志')}</ModalHeader>
         <ModalBody>
           {logs.map((log) => {
             return (
@@ -53,7 +54,7 @@ const ExecLogModal: React.FC<Props> = (props) => {
         </ModalBody>
         <ModalFooter>
           <Button size="sm" onPress={onClose}>
-            关闭
+            {t('关闭')}
           </Button>
         </ModalFooter>
       </ModalContent>

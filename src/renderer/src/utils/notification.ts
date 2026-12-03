@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n'
 import { toast, type ButtonProps } from '@heroui/react'
 import { getAppConfig } from './ipc'
 
@@ -42,7 +43,7 @@ export function showToastNotification(payload: AppNotificationPayload): void {
       payload.actionProps ??
       (payload.url
         ? {
-            children: '打开',
+            children: t('打开'),
             onPress: () => window.open(payload.url, '_blank', 'noopener,noreferrer')
           }
         : undefined),

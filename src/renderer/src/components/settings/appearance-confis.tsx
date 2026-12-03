@@ -1,3 +1,4 @@
+import { t } from '../../../../shared/i18n'
 import React, { useEffect, useRef, useState } from 'react'
 import SettingCard from '../base/base-setting-card'
 import SettingItem from '../base/base-setting-item'
@@ -9,7 +10,7 @@ import {
   setDockVisible,
   showFloatingWindow,
   showTrayIcon,
-  startMonitor,
+  startMonitor
 } from '@renderer/utils/ipc'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import { platform } from '@renderer/utils/init'
@@ -44,11 +45,11 @@ const AppearanceConfig: React.FC = () => {
 
   return (
     <>
-      <SettingCard title="外观设置">
+      <SettingCard title={t('外观设置')}>
         <SettingItem
-          title="显示悬浮窗"
+          title={t('显示悬浮窗')}
           actions={
-            <Tooltip content="未禁用GPU加速的情况下，悬浮窗可能会导致应用崩溃">
+            <Tooltip content={t('未禁用GPU加速的情况下，悬浮窗可能会导致应用崩溃')}>
               <Button isIconOnly size="sm" variant="light">
                 <IoIosHelpCircle className="text-lg" />
               </Button>
@@ -81,7 +82,7 @@ const AppearanceConfig: React.FC = () => {
         </SettingItem>
         {localShowFloating && (
           <>
-            <SettingItem title="根据网速旋转悬浮窗图标" divider>
+            <SettingItem title={t('根据网速旋转悬浮窗图标')} divider>
               <Switch
                 size="sm"
                 isSelected={spinFloatingIcon}
@@ -91,7 +92,7 @@ const AppearanceConfig: React.FC = () => {
                 }}
               />
             </SettingItem>
-            <SettingItem title="禁用托盘图标" divider>
+            <SettingItem title={t('禁用托盘图标')} divider>
               <Switch
                 size="sm"
                 isSelected={disableTray}
@@ -109,7 +110,7 @@ const AppearanceConfig: React.FC = () => {
         )}
         {platform !== 'linux' && (
           <>
-            <SettingItem title="托盘菜单显示节点信息" divider>
+            <SettingItem title={t('托盘菜单显示节点信息')} divider>
               <Switch
                 size="sm"
                 isSelected={proxyInTray}
@@ -119,7 +120,7 @@ const AppearanceConfig: React.FC = () => {
               />
             </SettingItem>
             {proxyInTray && (
-              <SettingItem title="托盘菜单节点延迟显示方式" divider>
+              <SettingItem title={t('托盘菜单节点延迟显示方式')} divider>
                 <Tabs
                   size="sm"
                   color="primary"
@@ -131,13 +132,13 @@ const AppearanceConfig: React.FC = () => {
                     window.electron.ipcRenderer.send('updateTrayMenu')
                   }}
                 >
-                  <Tab key="same-line" title="同一行" />
-                  <Tab key="new-line" title="换行" />
+                  <Tab key="same-line" title={t('同一行')} />
+                  <Tab key="new-line" title={t('换行')} />
                 </Tabs>
               </SettingItem>
             )}
             <SettingItem
-              title={`${platform === 'win32' ? '任务栏' : '状态栏'}显示网速信息`}
+              title={t('{0}显示网速信息', platform === 'win32' ? '任务栏' : '状态栏')}
               divider
             >
               <Switch
@@ -149,7 +150,7 @@ const AppearanceConfig: React.FC = () => {
                     await startMonitor()
                   } catch (e) {
                     await patchAppConfig({ showTraffic })
-                    notify('任务栏网速监控启动失败', { body: `${e}`, variant: 'danger' })
+                    notify(t('任务栏网速监控启动失败'), { body: `${e}`, variant: 'danger' })
                   }
                 }}
               />
@@ -158,7 +159,7 @@ const AppearanceConfig: React.FC = () => {
         )}
         {platform === 'darwin' && (
           <>
-            <SettingItem title="显示 Dock 图标" divider>
+            <SettingItem title={t('显示 Dock 图标')} divider>
               <Switch
                 size="sm"
                 isSelected={useDockIcon}
@@ -170,7 +171,7 @@ const AppearanceConfig: React.FC = () => {
             </SettingItem>
           </>
         )}
-        <SettingItem title="使用系统标题栏" divider>
+        <SettingItem title={t('使用系统标题栏')} divider>
           <Switch
             size="sm"
             isSelected={useWindowFrame}
@@ -180,7 +181,7 @@ const AppearanceConfig: React.FC = () => {
             }}
           />
         </SettingItem>
-        <SettingItem title="背景色">
+        <SettingItem title={t('背景色')}>
           <Tabs
             size="sm"
             color="primary"
@@ -190,9 +191,9 @@ const AppearanceConfig: React.FC = () => {
               patchAppConfig({ appTheme: key as AppTheme })
             }}
           >
-            <Tab key="system" title="自动" />
-            <Tab key="dark" title="深色" />
-            <Tab key="light" title="浅色" />
+            <Tab key="system" title={t('自动')} />
+            <Tab key="dark" title={t('深色')} />
+            <Tab key="light" title={t('浅色')} />
           </Tabs>
         </SettingItem>
       </SettingCard>
