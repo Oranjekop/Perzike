@@ -338,6 +338,23 @@ html[lang='en'] .setting-item h4 {
   line-height: 1.4;
 }
 
+html[lang='en'] .ui-modal-body .setting-item:has(> :is(.ui-input, .ui-select, .profile-overrides)) > div:first-child {
+  flex: none;
+  max-inline-size: 45%;
+}
+
+html[lang='en'] .ui-modal-body .setting-item > :is(.ui-input, .ui-select, .profile-overrides) {
+  min-inline-size: 0;
+}
+
+html[lang='en'] .config-editor-form .setting-item:has(> :is(.ui-input, .ui-select, .profile-overrides)) > div:first-child {
+  inline-size: 11rem;
+}
+
+html[lang='en'] .config-editor-form .setting-item > :is(.ui-input, .ui-select, .profile-overrides) {
+  flex: 1;
+}
+
 html[lang='en'] .ui-tabs.w-fit .ui-tab {
   width: auto;
 }

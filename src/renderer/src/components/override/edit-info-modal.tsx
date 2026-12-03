@@ -64,7 +64,7 @@ const EditInfoModal: React.FC<Props> = (props) => {
         <ModalHeader className="flex app-drag">
           {item.id ? t('编辑覆写信息') : t('导入远程覆写')}
         </ModalHeader>
-        <ModalBody>
+        <ModalBody className="config-editor-form">
           <SettingItem title={t('名称')}>
             <Input
               size="sm"
