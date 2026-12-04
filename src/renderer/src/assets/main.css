@@ -952,6 +952,10 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   box-shadow: var(--app-shadow-geometry) var(--app-acrylic-card-shadow) !important;
 }
 
+.app-acrylic:not(.dark) :is(.proxy-group-panel, .proxy-expansion-row) {
+  backdrop-filter: blur(30px) saturate(1.12);
+}
+
 .app-acrylic .app-sidebar-grid > div > div:not(.bg-primary):hover {
   background-color: var(--app-card-hover-surface) !important;
   border-color: transparent !important;
