@@ -704,7 +704,7 @@ const Proxies: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center pe-6">
+                  <div className="flex shrink-0 items-center">
                     <Chip size="sm" className="my-1 mr-2">
                       {group.all.length}
                     </Chip>
