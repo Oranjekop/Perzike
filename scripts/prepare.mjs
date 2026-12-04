@@ -448,7 +448,7 @@ const resolveFont = async () => {
   }
   await downloadFile(
     // 'https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf',
-    'https://github.com/Sav22999/emoji/raw/refs/heads/master/font/twemoji.ttf',
+    'https://raw.githubusercontent.com/Sav22999/emoji/11bb6a95c2890599333bc63a15a46b5bd05ea7d5/font/twemoji.ttf',
     targetPath
   )
 
