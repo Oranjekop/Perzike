@@ -660,6 +660,10 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   background: var(--app-card-surface);
 }
 
+.proxy-group-card {
+  box-shadow: none !important;
+}
+
 .proxy-group-card[data-has-rows='true'] {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
@@ -932,13 +936,14 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   box-shadow: var(--app-shadow-geometry) var(--app-acrylic-selected-shadow) !important;
 }
 
-/* Tint the whole group card on press so no pale rim surrounds a ripple. */
-.proxy-group-card[data-pressed='true'] {
+/* The virtualized heading and rows share the same surface while pressed. */
+:is(.proxy-group-card, .proxy-expansion-row)[data-pressed='true'] {
   --app-card-surface: color-mix(in srgb, hsl(var(--heroui-content1) / 0.9) 88%, hsl(var(--heroui-primary)));
   --app-card-hover-surface: var(--app-card-surface);
+  background-color: var(--app-card-surface) !important;
+}
+
+.proxy-group-card[data-pressed='true'] {
   transform: none !important;
   scale: 1 !important;
-  background-color: var(--app-card-surface) !important;
-  border-color: transparent !important;
-  background-clip: border-box;
 }

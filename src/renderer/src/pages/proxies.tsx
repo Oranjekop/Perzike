@@ -81,6 +81,7 @@ const Proxies: React.FC = () => {
   const animateGroups = !disableAnimation && !reducedMotion
   const [closingGroups, setClosingGroups] = useState<Set<string>>(new Set())
   const [openingGroups, setOpeningGroups] = useState<Set<string>>(new Set())
+  const [pressedGroup, setPressedGroup] = useState<string>()
   const closingTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   useEffect(
     () => () => {
@@ -409,6 +410,7 @@ const Proxies: React.FC = () => {
             disableRipple
             fullWidth
             onPress={() => toggleOpen(index)}
+            onPressChange={(pressed) => setPressedGroup(pressed ? group.name : undefined)}
             className="proxy-group-card proxy-group-panel"
             shadow="none"
             aria-expanded={isGroupOpen}
@@ -523,6 +525,7 @@ const Proxies: React.FC = () => {
         <motion.div
           className="proxy-expansion-row mx-2 grid overflow-hidden"
           data-last-row={rowIndex === groupCounts[groupIndex] - 1}
+          data-pressed={pressedGroup === visibleGroups[groupIndex].name}
           initial={
             animateGroups && openingGroups.has(visibleGroups[groupIndex].name)
               ? { gridTemplateRows: '0fr', '--proxy-row-opacity': 0 }
@@ -581,6 +584,7 @@ const Proxies: React.FC = () => {
       proxyDisplayLayout,
       closingGroups,
       openingGroups,
+      pressedGroup,
       animateGroups
     ]
   )

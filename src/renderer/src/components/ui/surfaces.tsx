@@ -13,6 +13,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   disableRipple?: boolean
   fullWidth?: boolean
   onPress?: Parameters<typeof usePress>[0]['onPress']
+  onPressChange?: Parameters<typeof usePress>[0]['onPressChange']
   shadow?: 'none' | 'sm' | 'md' | 'lg'
   radius?: Appearance['radius']
 }
@@ -23,6 +24,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     disableRipple: _disableRipple,
     fullWidth,
     onPress,
+    onPressChange,
     className,
     shadow = 'md',
     radius = 'lg',
@@ -31,7 +33,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   },
   ref
 ) {
-  const { pressProps, isPressed } = usePress({ isDisabled: !isPressable, onPress })
+  const { pressProps, isPressed } = usePress({ isDisabled: !isPressable, onPress, onPressChange })
   return (
     <Hero.Card
       {...props}
