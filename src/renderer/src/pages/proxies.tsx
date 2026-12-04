@@ -82,6 +82,7 @@ const Proxies: React.FC = () => {
   const [closingGroups, setClosingGroups] = useState<Set<string>>(new Set())
   const [openingGroups, setOpeningGroups] = useState<Set<string>>(new Set())
   const [pressedGroup, setPressedGroup] = useState<string>()
+  const [hoverSuppressedGroup, setHoverSuppressedGroup] = useState<string>()
   const closingTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   useEffect(
     () => () => {
@@ -454,13 +455,22 @@ const Proxies: React.FC = () => {
             isPressable
             disableRipple
             fullWidth
-            onPress={() => toggleOpen(index)}
+            onPress={(event) => {
+              if (animateGroups && isGroupOpen && event.pointerType === 'mouse') {
+                setHoverSuppressedGroup(group.name)
+              }
+              toggleOpen(index)
+            }}
+            onMouseLeave={() => {
+              if (hoverSuppressedGroup === group.name) setHoverSuppressedGroup(undefined)
+            }}
             onPressChange={(pressed) => setPressedGroup(pressed ? group.name : undefined)}
             className="proxy-group-card proxy-group-panel"
             shadow="none"
             aria-expanded={isGroupOpen}
             data-has-rows={groupCounts[index] > 0}
             data-opening={openingGroups.has(group.name)}
+            data-hover-suppressed={hoverSuppressedGroup === group.name}
             data-proxy-list-group={index}
           >
             <CardBody className="w-full px-3 py-[5px]">
@@ -550,6 +560,7 @@ const Proxies: React.FC = () => {
       groupCounts,
       animateGroups,
       openingGroups,
+      hoverSuppressedGroup,
       isOpenMap,
       searchValueMap,
       groupDisplayLayout,

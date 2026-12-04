@@ -413,7 +413,7 @@ html[lang='en'] .app-sidebar-grid > .single-row > div {
 
 .app-sidebar-grid > div > div,
 .outbound-mode-card,
-.proxy-group-card:not([data-has-rows='true']):hover {
+.proxy-group-card:not([data-has-rows='true'], [data-hover-suppressed='true']):hover {
   box-shadow: var(--app-shadow-geometry) var(--app-sidebar-shadow-color) !important;
 }
 
@@ -662,7 +662,8 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   background-color: var(--app-card-surface) !important;
 }
 
-.app-sidebar-grid > div > div:not(.bg-primary):hover {
+.app-sidebar-grid > div > div:not(.bg-primary):hover,
+:root:not(.dark) .proxy-group-card:not([data-has-rows='true'], [data-hover-suppressed='true']):hover {
   background-color: var(--app-card-hover-surface) !important;
   border-color: var(--app-card-hover-border-color);
 }
@@ -672,30 +673,35 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   background: var(--app-card-surface);
 }
 
-.proxy-group-card:is([data-has-rows='true'], :not(:hover)) {
+.proxy-group-card:is([data-has-rows='true'], [data-hover-suppressed='true'], :not(:hover)) {
   box-shadow: none !important;
 }
 
-/* The heading keeps its surface when the last virtual row is removed. */
+:root:not(.dark) .proxy-group-panel:not([data-has-rows='true'], [data-hover-suppressed='true']) {
+  box-shadow: var(--app-shadow-geometry) var(--app-sidebar-shadow-color) !important;
+}
+
+/* Restore the resting shadow softly when the pointer leaves after collapse. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.app-motion-disabled) .proxy-group-card:not([data-has-rows='true']) {
-    transition: box-shadow 150ms ease;
+    transition: background-color 150ms ease, box-shadow 150ms ease;
   }
 }
 
-/* Each virtual row clips against the same bottom edge, even below 14px tall. */
-.proxy-group-card[data-has-rows='true'],
+/* Keep the same painted edge when a click removes the final zero-height row. */
+.proxy-group-card:is([data-has-rows='true'], [data-hover-suppressed='true']),
 .proxy-expansion-row {
   clip-path: inset(-14px 0 var(--proxy-corner-inset, -14px) round 0 0 14px 14px);
 }
 
-.proxy-group-card[data-has-rows='true'] {
+.proxy-group-card:is([data-has-rows='true'], [data-hover-suppressed='true']) {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
 
 .proxy-expansion-row[data-last-row='true'],
-.proxy-group-card[data-opening='true'] {
+.proxy-group-card[data-opening='true'],
+.proxy-group-card[data-has-rows='false'][data-hover-suppressed='true'] {
   --proxy-corner-inset: 0px;
 }
 
@@ -952,7 +958,8 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   background-clip: border-box;
 }
 
-.app-acrylic .proxy-group-card:not([data-has-rows='true']):hover {
+.app-acrylic .proxy-group-card:not([data-has-rows='true'], [data-hover-suppressed='true']):hover,
+:root.app-acrylic:not(.dark) .proxy-group-panel:not([data-has-rows='true'], [data-hover-suppressed='true']) {
   box-shadow: var(--app-shadow-geometry) var(--app-acrylic-card-shadow) !important;
 }
 
