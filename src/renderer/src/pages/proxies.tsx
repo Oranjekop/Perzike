@@ -28,7 +28,7 @@ import CollapseInput from '@renderer/components/base/collapse-input'
 import { includesIgnoreCase } from '@renderer/utils/includes'
 import { useControledMihomoConfig } from '@renderer/hooks/use-controled-mihomo-config'
 import { getGroupTypeName } from '@renderer/utils/group-type'
-import { motion, useReducedMotion } from 'framer-motion'
+import { cancelFrame, frame, motion, useReducedMotion } from 'framer-motion'
 
 const calcAutoProxyCols = (): number => {
   if (window.matchMedia('(min-width: 1536px)').matches) {
@@ -97,6 +97,7 @@ const Proxies: React.FC = () => {
   const [pendingScrollIndex, setPendingScrollIndex] = useState<number | null>(null)
   const [iconCacheVersion, setIconCacheVersion] = useState(0)
   const virtuosoRef = useRef<VirtuosoHandle>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const cardListRef = useRef<HTMLDivElement>(null)
   const visibleGroups = useMemo(() => {
     if (!showGlobalByMode) return groups
@@ -104,6 +105,50 @@ const Proxies: React.FC = () => {
     if (mode === 'rule') return groups.filter((group) => group.name !== 'GLOBAL')
     return groups
   }, [groups, mode, showGlobalByMode])
+
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list || (!openingGroups.size && !closingGroups.size)) return
+    const animatedIndices = visibleGroups.flatMap(({ name }, index) =>
+      openingGroups.has(name) || closingGroups.has(name) ? [index] : []
+    )
+    const clipped = new Set<HTMLElement>()
+    const updateCorners = (): void => {
+      const clips = new Map<HTMLElement, string>()
+      for (const index of animatedIndices) {
+        const parts = list.querySelectorAll<HTMLElement>(`[data-proxy-list-group="${index}"]`)
+        const heading = parts[0]
+        const last = parts[parts.length - 1]
+        if (heading?.dataset.opening === 'true' && parts.length > 1) {
+          clips.set(heading, '-14px')
+        }
+        if (last?.dataset.lastRow !== 'true') continue
+        const bottom = last.getBoundingClientRect().bottom
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const part = parts[i]
+          const tail = Math.max(0, bottom - part.getBoundingClientRect().bottom)
+          if (tail >= 14) break
+          clips.set(part, `${-tail}px`)
+        }
+      }
+      for (const part of clipped) {
+        if (!clips.has(part)) {
+          part.style.removeProperty('--proxy-corner-inset')
+          clipped.delete(part)
+        }
+      }
+      for (const [part, inset] of clips) {
+        part.style.setProperty('--proxy-corner-inset', inset)
+        clipped.add(part)
+      }
+    }
+    updateCorners()
+    frame.postRender(updateCorners, true)
+    return () => {
+      cancelFrame(updateCorners)
+      for (const part of clipped) part.style.removeProperty('--proxy-corner-inset')
+    }
+  }, [openingGroups, closingGroups, visibleGroups])
 
   useEffect(() => {
     syncGroups(visibleGroups.map((g) => g.name))
@@ -415,6 +460,8 @@ const Proxies: React.FC = () => {
             shadow="none"
             aria-expanded={isGroupOpen}
             data-has-rows={groupCounts[index] > 0}
+            data-opening={openingGroups.has(group.name)}
+            data-proxy-list-group={index}
           >
             <CardBody className="w-full px-3 py-[5px]">
               <div className="proxy-list-heading flex min-h-10 items-center justify-between gap-2">
@@ -502,6 +549,7 @@ const Proxies: React.FC = () => {
       visibleGroups,
       groupCounts,
       animateGroups,
+      openingGroups,
       isOpenMap,
       searchValueMap,
       groupDisplayLayout,
@@ -525,6 +573,7 @@ const Proxies: React.FC = () => {
         <motion.div
           className="proxy-expansion-row mx-2 grid overflow-hidden"
           data-last-row={rowIndex === groupCounts[groupIndex] - 1}
+          data-proxy-list-group={groupIndex}
           data-pressed={pressedGroup === visibleGroups[groupIndex].name}
           initial={
             animateGroups && openingGroups.has(visibleGroups[groupIndex].name)
@@ -777,7 +826,7 @@ const Proxies: React.FC = () => {
       ) : isCardMode ? (
         cardContent
       ) : (
-        <div className="h-full min-h-0">
+        <div ref={listRef} className="h-full min-h-0">
           <Virtuoso
             ref={virtuosoRef}
             components={{ Footer: ProxyListFooter }}

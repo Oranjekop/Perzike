@@ -76,6 +76,14 @@ body {
   background: hsl(var(--heroui-background));
 }
 
+.ui-divider.app-sidebar-divider {
+  background: hsl(var(--heroui-divider) / 0.5);
+}
+
+.app-sidebar-resize-handle[data-resizing='true'] {
+  background: hsl(var(--heroui-primary) / 0.18);
+}
+
 .app-sidebar-compact {
   width: var(--sidebar-compact-width);
   overflow: hidden;
@@ -401,6 +409,11 @@ html[lang='en'] .app-sidebar-grid > .single-row > div {
 .outbound-mode-card {
   border: 1px solid var(--app-card-border-color);
   border-radius: 13px;
+}
+
+.app-sidebar-grid > div > div,
+.outbound-mode-card,
+.proxy-group-card:not([data-has-rows='true']):hover {
   box-shadow: var(--app-shadow-geometry) var(--app-sidebar-shadow-color) !important;
 }
 
@@ -649,8 +662,7 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   background-color: var(--app-card-surface) !important;
 }
 
-.app-sidebar-grid > div > div:not(.bg-primary):hover,
-.proxy-group-card:not([data-has-rows='true']):hover {
+.app-sidebar-grid > div > div:not(.bg-primary):hover {
   background-color: var(--app-card-hover-surface) !important;
   border-color: var(--app-card-hover-border-color);
 }
@@ -660,8 +672,21 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   background: var(--app-card-surface);
 }
 
-.proxy-group-card {
+.proxy-group-card:is([data-has-rows='true'], :not(:hover)) {
   box-shadow: none !important;
+}
+
+/* The heading keeps its surface when the last virtual row is removed. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.app-motion-disabled) .proxy-group-card:not([data-has-rows='true']) {
+    transition: box-shadow 150ms ease;
+  }
+}
+
+/* Each virtual row clips against the same bottom edge, even below 14px tall. */
+.proxy-group-card[data-has-rows='true'],
+.proxy-expansion-row {
+  clip-path: inset(-14px 0 var(--proxy-corner-inset, -14px) round 0 0 14px 14px);
 }
 
 .proxy-group-card[data-has-rows='true'] {
@@ -669,9 +694,9 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   border-end-end-radius: 0;
 }
 
-.proxy-expansion-row[data-last-row='true'] {
-  border-end-start-radius: 14px;
-  border-end-end-radius: 14px;
+.proxy-expansion-row[data-last-row='true'],
+.proxy-group-card[data-opening='true'] {
+  --proxy-corner-inset: 0px;
 }
 
 .proxy-expansion-panel {
@@ -921,11 +946,14 @@ label:not([data-selected='true']) > input[type='radio'] + span {
   box-shadow: var(--app-shadow-geometry) var(--app-acrylic-card-shadow) !important;
 }
 
-.app-acrylic .app-sidebar-grid > div > div:not(.bg-primary):hover,
-.app-acrylic .proxy-group-card:not([data-has-rows='true']):hover {
+.app-acrylic .app-sidebar-grid > div > div:not(.bg-primary):hover {
   background-color: var(--app-card-hover-surface) !important;
   border-color: transparent !important;
   background-clip: border-box;
+}
+
+.app-acrylic .proxy-group-card:not([data-has-rows='true']):hover {
+  box-shadow: var(--app-shadow-geometry) var(--app-acrylic-card-shadow) !important;
 }
 
 .app-acrylic .app-sidebar-grid > div > div.bg-primary,

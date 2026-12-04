@@ -375,6 +375,10 @@ const releaseHighlights = {
   '1.0.9': [
     '移除代理组列表标题下方的阴影接缝',
     '按下标题时整组同步变色，保持左右底角圆滑及原有开合动画'
+  ],
+  '1.0.10': [
+    '修复代理组列表收起末段的圆角闪烁，悬停阴影平滑渐入并与侧栏卡片一致',
+    '调淡浅色与深色模式下的侧栏分隔线及拖动高亮'
   ]
 }
 const releaseBullets = releaseHighlights[version] ?? bullets

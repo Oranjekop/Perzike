@@ -563,9 +563,10 @@ const App: React.FC = () => {
           height: '100vh',
           cursor: 'ew-resize'
         }}
-        className={resizing ? 'bg-primary' : ''}
+        className="app-sidebar-resize-handle"
+        data-resizing={resizing}
       />
-      <Divider orientation="vertical" />
+      <Divider orientation="vertical" className="app-sidebar-divider" />
       <div
         style={{ width: `calc(100% - ${siderWidthValue + 1}px)` }}
         className="main app-main relative z-0 isolate grow h-full overflow-hidden"
