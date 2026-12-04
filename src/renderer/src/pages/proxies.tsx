@@ -409,26 +409,29 @@ const Proxies: React.FC = () => {
             disableRipple
             fullWidth
             onPress={() => toggleOpen(index)}
-            className="proxy-group-card"
+            className="proxy-group-card proxy-group-panel"
+            shadow="none"
+            aria-expanded={isGroupOpen}
+            data-has-rows={groupCounts[index] > 0}
           >
-            <CardBody className="w-full h-14">
-              <div className="flex justify-between h-full">
-                <div className="flex items-center text-ellipsis overflow-hidden whitespace-nowrap h-full">
+            <CardBody className="w-full px-3 py-[5px]">
+              <div className="proxy-list-heading flex min-h-10 items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center">
                   {group.icon ? (
                     <img
                       alt=""
                       draggable={false}
-                      className="mr-2 h-6 w-6 min-w-6 self-center rounded-small object-contain"
+                      className="mr-2.5 h-6 w-6 shrink-0 rounded-small object-contain"
                       src={getGroupIconSrc(group.icon)}
                     />
                   ) : null}
                   <div
-                    className={`flex flex-col h-full ${groupDisplayLayout === 'double' ? '' : 'justify-center'}`}
+                    className={`flex min-w-0 flex-col ${groupDisplayLayout === 'double' ? '' : 'justify-center'}`}
                   >
-                    <div
-                      className={`text-ellipsis overflow-hidden whitespace-nowrap leading-tight ${groupDisplayLayout === 'double' ? 'text-md flex-5 flex items-center' : 'text-lg'}`}
-                    >
-                      <span className="flag-emoji inline-block">{group.name}</span>
+                    <div className="truncate text-base leading-snug">
+                      <span className="flag-emoji font-semibold" title={group.name}>
+                        {group.name}
+                      </span>
                       {groupDisplayLayout === 'single' && (
                         <>
                           <div
@@ -437,21 +440,21 @@ const Proxies: React.FC = () => {
                           >
                             {groupTypeName}
                           </div>
-                          <div className="inline flag-emoji ml-2 text-sm text-foreground-500">
+                          <div className="inline flag-emoji ml-2 border-s border-divider ps-2 text-sm text-foreground-500">
                             {group.now}
                           </div>
                         </>
                       )}
                     </div>
                     {groupDisplayLayout === 'double' && (
-                      <div className="text-ellipsis whitespace-nowrap text-[10px] text-foreground-500 leading-tight flex-3 flex items-center">
+                      <div className="truncate text-[11px] leading-tight text-foreground-500">
                         <span>{groupTypeName}</span>
                         <span className="flag-emoji ml-1 inline-block">{group.now}</span>
                       </div>
                     )}
                   </div>
                 </div>
-                <div className="flex items-center">
+                <div className="flex shrink-0 items-center">
                   <div className="flex items-center" onClick={(e) => e.stopPropagation()}>
                     <Chip size="sm" className="my-1 mr-2">
                       {group.all.length}
@@ -482,7 +485,7 @@ const Proxies: React.FC = () => {
                     </Button>
                   </div>
                   <IoIosArrowBack
-                    className={`transition duration-200 ml-2 h-8 text-lg text-foreground-500 flex items-center ${isGroupOpen ? '-rotate-90' : ''}`}
+                    className={`ml-2 size-4 shrink-0 text-foreground-500 ${animateGroups ? 'transition-transform duration-200' : ''} ${isGroupOpen ? '-rotate-90' : ''}`}
                   />
                 </div>
               </div>
@@ -496,6 +499,7 @@ const Proxies: React.FC = () => {
     [
       visibleGroups,
       groupCounts,
+      animateGroups,
       isOpenMap,
       searchValueMap,
       groupDisplayLayout,
@@ -514,29 +518,31 @@ const Proxies: React.FC = () => {
         return groupContent(row.groupIndex)
       }
       const { groupIndex, rowIndex } = row
+      const isClosing = closingGroups.has(visibleGroups[groupIndex].name)
       return allProxies[groupIndex] ? (
         <motion.div
-          className="proxy-expansion-row grid min-h-px overflow-clip [overflow-clip-margin:4px]"
+          className="proxy-expansion-row mx-2 grid overflow-hidden"
+          data-last-row={rowIndex === groupCounts[groupIndex] - 1}
           initial={
             animateGroups && openingGroups.has(visibleGroups[groupIndex].name)
-              ? { gridTemplateRows: '0fr', opacity: 0 }
+              ? { gridTemplateRows: '0fr', '--proxy-row-opacity': 0 }
               : false
           }
           animate={{
-            gridTemplateRows: closingGroups.has(visibleGroups[groupIndex].name) ? '0fr' : '1fr',
-            opacity: closingGroups.has(visibleGroups[groupIndex].name) ? 0 : 1
+            gridTemplateRows: isClosing ? '0fr' : '1fr',
+            '--proxy-row-opacity': isClosing ? 0 : 1
           }}
           transition={{ duration: animateGroups ? 0.2 : 0, ease: 'easeOut' }}
-          inert={closingGroups.has(visibleGroups[groupIndex].name)}
+          inert={isClosing}
         >
-          <div className="min-h-0">
+          <div className="min-h-0 overflow-hidden">
             <div
               style={
                 proxyCols !== 'auto'
                   ? { gridTemplateColumns: `repeat(${proxyCols}, minmax(0, 1fr))` }
                   : {}
               }
-              className={`grid ${proxyCols === 'auto' ? 'sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5' : ''} gap-2 pt-2 mx-2`}
+              className={`proxy-expansion-panel grid gap-2 px-3 pb-2 ${proxyCols === 'auto' ? 'sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5' : ''}`}
             >
               {Array.from({ length: cols }).map((_, columnIndex) => {
                 const proxy = allProxies[groupIndex][rowIndex * cols + columnIndex]
@@ -581,7 +587,7 @@ const Proxies: React.FC = () => {
 
   const cardContent = useMemo(
     () => (
-      <div ref={cardListRef} className="proxy-group-card-list grid gap-2.5 p-2">
+      <div ref={cardListRef} className="proxy-group-card-list grid gap-2 p-2">
         {visibleGroups.map((group, groupIndex) => {
           const groupSearchValue = searchValueMap.get(group.name) ?? ''
           const isGroupDelaying = delaying.get(group.name) ?? false
@@ -594,8 +600,8 @@ const Proxies: React.FC = () => {
               className="proxy-group-panel"
               shadow="none"
             >
-              <CardBody className="px-3 py-2.5">
-                <div className="flex min-h-10 items-center justify-between gap-2 pb-1.5">
+              <CardBody className="px-3 pt-0 pb-2.5">
+                <div className="proxy-list-heading flex min-h-[50px] items-center justify-between gap-2 py-[5px]">
                   <div className="flex min-w-0 items-center">
                     {group.icon ? (
                       <img
@@ -634,7 +640,7 @@ const Proxies: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center">
+                  <div className="flex shrink-0 items-center pe-6">
                     <Chip size="sm" className="my-1 mr-2">
                       {group.all.length}
                     </Chip>
@@ -685,7 +691,6 @@ const Proxies: React.FC = () => {
                             group={group}
                             proxyDisplayLayout={proxyDisplayLayout}
                             selected={isSelected}
-                            flat
                           />
                         </div>
                       )
