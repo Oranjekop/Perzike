@@ -281,7 +281,7 @@ async function getWindowsServiceBinPath(): Promise<{ name: string; binPath: stri
   return null
 }
 
-async function getWindowsServiceState(): Promise<WindowsServiceState> {
+async function getWindowsServiceState(includeStarting = false): Promise<WindowsServiceState> {
   if (process.platform !== 'win32') {
     return 'unknown'
   }
@@ -291,7 +291,7 @@ async function getWindowsServiceState(): Promise<WindowsServiceState> {
       const { stdout } = await execFilePromise('sc.exe', ['query', name], {
         timeout: 5000
       })
-      if (stdout.includes('RUNNING')) {
+      if (stdout.includes('RUNNING') || (includeStarting && stdout.includes('START_PENDING'))) {
         return 'running'
       }
       if (stdout.includes('STOPPED')) {
@@ -476,7 +476,13 @@ export async function initService(): Promise<void> {
       secret.publicKey,
       ...principalArgs
     ])
-    await execServiceCommandWithElevation(serviceConfigChanged ? 'restart' : 'start')
+    // The Windows init command already restarts a running service when its
+    // credentials change. Wait for that instance instead of issuing StartService again.
+    if (serviceConfigChanged) {
+      await execServiceCommandWithElevation('restart')
+    } else if ((await getWindowsServiceState(true)) !== 'running') {
+      await execServiceCommandWithElevation('start')
+    }
   } catch (error) {
     if (isUserCancelledError(error)) {
       throw new UserCancelledError()

@@ -387,6 +387,9 @@ const releaseHighlights = {
   '1.0.12': [
     '修复浅色亚克力模式下代理组与侧栏卡片的底色色差',
     '卡片模式右侧工具区与节点网格右边缘对齐'
+  ],
+  '1.0.13': [
+    '修复 Windows 首次启动时服务初始化后重复提权启动导致的报错'
   ]
 }
 const releaseBullets = releaseHighlights[version] ?? bullets
