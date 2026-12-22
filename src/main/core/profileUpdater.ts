@@ -75,19 +75,19 @@ export async function initProfileUpdater(): Promise<void> {
   }
 }
 
-export async function addProfileUpdater(item: ProfileItem): Promise<void> {
+export async function addProfileUpdater(
+  item: ProfileItem,
+  { scheduleOnly = false } = {}
+): Promise<void> {
+  clearProfileTimer(item.id)
   if (item.type === 'remote' && item.interval && item.autoUpdate !== false) {
-    if (intervalPool[item.id]) {
-      clearTimeout(intervalPool[item.id])
-    }
-
     const delay = calculateUpdateDelay(item)
 
     if (delay === -1) {
       return
     }
 
-    if (delay === 0) {
+    if (!scheduleOnly && delay === 0) {
       try {
         await addProfileItem(item)
       } catch (e) {
@@ -109,6 +109,10 @@ export async function addProfileUpdater(item: ProfileItem): Promise<void> {
 }
 
 export async function delProfileUpdater(id: string): Promise<void> {
+  clearProfileTimer(id)
+}
+
+function clearProfileTimer(id: string): void {
   if (intervalPool[id]) {
     clearTimeout(intervalPool[id])
     delete intervalPool[id]

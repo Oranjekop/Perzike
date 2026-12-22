@@ -132,7 +132,10 @@ export async function getCurrentProfileItem(): Promise<ProfileItem> {
   return (await getProfileItem(current)) || { id: 'default', type: 'local', name: '空白订阅' }
 }
 
-export async function createProfile(item: Partial<ProfileItem>): Promise<ProfileItem> {
+export async function createProfile(
+  item: Partial<ProfileItem>,
+  mcpStage?: { path: string; maxBytes: number }
+): Promise<ProfileItem> {
   const id = item.id || new Date().getTime().toString(16)
   const newItem = {
     id,
@@ -153,6 +156,13 @@ export async function createProfile(item: Partial<ProfileItem>): Promise<Profile
     case 'remote': {
       const { 'mixed-port': mixedPort = 7890 } = await getControledMihomoConfig()
       if (!item.url) throw new Error('Empty URL')
+      const limits = mcpStage
+        ? {
+            timeout: 30000,
+            signal: AbortSignal.timeout(30000),
+            maxContentLength: mcpStage.maxBytes
+          }
+        : {}
       let res: AxiosResponse
       if (newItem.substore) {
         const urlObj = new URL(`http://127.0.0.1:${subStorePort}${item.url}`)
@@ -164,6 +174,7 @@ export async function createProfile(item: Partial<ProfileItem>): Promise<Profile
           urlObj.searchParams.delete('proxy')
         }
         res = await axios.get(urlObj.toString(), {
+          ...limits,
           headers: {
             'User-Agent': await getUserAgent()
           },
@@ -189,6 +200,7 @@ export async function createProfile(item: Partial<ProfileItem>): Promise<Profile
                   host: '127.0.0.1',
                   port: mixedPort,
                   method: 'CONNECT',
+                  signal: limits.signal,
                   path: `${hostname}:${port}`
                 })
 
@@ -222,6 +234,7 @@ export async function createProfile(item: Partial<ProfileItem>): Promise<Profile
           }
 
           res = await axios.get(item.url, {
+            ...limits,
             httpsAgent,
             ...(newItem.useProxy &&
               mixedPort &&
@@ -285,7 +298,8 @@ export async function createProfile(item: Partial<ProfileItem>): Promise<Profile
           throw new Error('订阅格式错误，无法解析为有效的配置文件\n' + (error as Error).message)
         }
       }
-      await setProfileStr(id, data)
+      if (mcpStage) await writeFile(mcpStage.path, data, { flag: 'wx', mode: 0o600 })
+      else await setProfileStr(id, data)
       break
     }
     case 'local': {
@@ -421,7 +435,10 @@ async function repairEditableFilePermissions(
     return
   }
 
-  await execWithElevation('sh', ['-c', buildPermissionRepairCommand(target, uid, gid, repairParent)])
+  await execWithElevation('sh', [
+    '-c',
+    buildPermissionRepairCommand(target, uid, gid, repairParent)
+  ])
 }
 
 async function attemptWriteFile(target: string, content: string): Promise<void> {

@@ -5,6 +5,7 @@ import { promisify } from 'util'
 import { getAppConfig, getControledMihomoConfig, patchAppConfig } from '../config'
 import { setSysDns } from '../service/api'
 import { triggerSysProxy } from '../sys/sysproxy'
+import { recordEvent } from '../resolve/mcpEvents'
 
 export interface NetworkCoreController {
   shouldStartCore: (networkDownHandled: boolean) => boolean
@@ -114,10 +115,12 @@ export async function startNetworkDetection(controller: NetworkCoreController): 
       if (controller.shouldStartCore(networkDownHandled)) {
         await controller.startCore()
         if (sysProxy.enable) triggerSysProxy(true, onlyActiveDevice)
-        networkDownHandled = false
       }
+      if (networkDownHandled) recordEvent('network', 'online')
+      networkDownHandled = false
     } else {
       if (!networkDownHandled) {
+        recordEvent('network', 'offline')
         if (sysProxy.enable) triggerSysProxy(false, onlyActiveDevice, true)
         await controller.stopCore()
         networkDownHandled = true

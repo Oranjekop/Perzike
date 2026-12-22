@@ -10,6 +10,7 @@ type MihomoLogSource = 'out' | 'ws'
 type LogContent = string | Buffer
 interface CachedControllerLog extends ControllerLog {
   seq: number
+  timestamp: number
 }
 
 const streamMap = new Map<LogTarget, { path: string; stream: WriteStream }>()
@@ -253,7 +254,7 @@ function normalizeOutLogTime(value?: string): string | undefined {
     return undefined
   }
 
-  return parsedTime.toLocaleString()
+  return parsedTime.toISOString()
 }
 
 function normalizeOutLogLevel(level: string | undefined, fallbackType: LogLevel): LogLevel {
@@ -291,9 +292,12 @@ function createControllerLogFromOutLine(line: string, fallbackType: LogLevel): C
 }
 
 function pushCachedLog(log: ControllerLog): CachedControllerLog {
+  const parsed = log.time ? Date.parse(log.time) : NaN
+  const timestamp = Number.isFinite(parsed) ? parsed : Date.now()
   const entry: CachedControllerLog = {
     ...log,
-    time: log.time || new Date().toLocaleString(),
+    timestamp,
+    time: new Date(timestamp).toLocaleString(),
     seq: ++nextLogSeq
   }
   cachedLogs.push(entry)

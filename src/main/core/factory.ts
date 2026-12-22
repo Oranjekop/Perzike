@@ -1,7 +1,6 @@
 import {
   getControledMihomoConfig,
   getProfileConfig,
-  getProfile,
   getProfileStr,
   getProfileItem,
   getOverride,
@@ -21,6 +20,17 @@ import { deepMerge } from '../utils/merge'
 import vm from 'vm'
 import { existsSync, writeFileSync } from 'fs'
 import path from 'path'
+import { traceOverrides, type RuleOrigin } from '../resolve/mcpOverridesTrace'
+
+let generatedTrace: ReturnType<ReturnType<typeof traceOverrides>['finish']> | undefined
+
+export function getRuleOrigins(): readonly RuleOrigin[] {
+  return generatedTrace?.origins ?? []
+}
+
+export function getOverrideTrace() {
+  return generatedTrace
+}
 
 let runtimeConfigStr: string,
   rawProfileStr: string,
@@ -31,11 +41,13 @@ let runtimeConfigStr: string,
 export async function generateProfile(): Promise<void> {
   const { current } = await getProfileConfig()
   const { diffWorkDir = false, controlDns = true, controlSniff = true } = await getAppConfig()
-  const currentProfileConfig = await getProfile(current)
-  rawProfileStr = await getProfileStr(current)
-  currentProfileStr = stringifyYaml(currentProfileConfig)
-  const currentProfile = await overrideProfile(current, currentProfileConfig)
-  overrideProfileStr = stringifyYaml(currentProfile)
+  const raw = await getProfileStr(current)
+  const parsed = parseYaml<MihomoConfig>(raw)
+  const currentProfileConfig = parsed && typeof parsed === 'object' ? parsed : ({} as MihomoConfig)
+  const original = stringifyYaml(currentProfileConfig)
+  const trace = traceOverrides(current ?? 'default', currentProfileConfig)
+  const currentProfile = await overrideProfile(current, currentProfileConfig, trace)
+  const overridden = stringifyYaml(currentProfile)
   const controledMihomoConfig = await getControledMihomoConfig()
 
   const configToMerge = JSON.parse(JSON.stringify(controledMihomoConfig))
@@ -51,15 +63,21 @@ export async function generateProfile(): Promise<void> {
 
   await cleanProfile(profile, controlDns, controlSniff)
 
-  runtimeConfig = profile
-  runtimeConfigStr = stringifyYaml(profile)
+  const payload = stringifyYaml(profile)
+  const completed = trace.finish(profile)
   if (diffWorkDir) {
     await prepareProfileWorkDir(current)
   }
   await writeFile(
     diffWorkDir ? mihomoWorkConfigPath(current) : mihomoWorkConfigPath('work'),
-    runtimeConfigStr
+    payload
   )
+  rawProfileStr = raw
+  currentProfileStr = original
+  overrideProfileStr = overridden
+  runtimeConfig = profile
+  runtimeConfigStr = payload
+  generatedTrace = completed
 }
 
 async function cleanProfile(
@@ -311,24 +329,39 @@ async function prepareProfileWorkDir(current: string | undefined): Promise<void>
 
 async function overrideProfile(
   current: string | undefined,
-  profile: MihomoConfig
+  profile: MihomoConfig,
+  trace: ReturnType<typeof traceOverrides>
 ): Promise<MihomoConfig> {
   const { items = [] } = (await getOverrideConfig()) || {}
   const globalOverride = items.filter((item) => item.global).map((item) => item.id)
   const { override = [] } = (await getProfileItem(current)) || {}
   for (const ov of new Set(globalOverride.concat(override))) {
     const item = await getOverrideItem(ov)
-    const content = await getOverride(ov, item?.ext || 'js')
-    switch (item?.ext) {
-      case 'js':
-        profile = await runOverrideScript(profile, content, item)
-        break
-      case 'yaml': {
-        let patch = parseYaml<Partial<MihomoConfig>>(content)
-        if (typeof patch !== 'object') patch = {}
-        profile = deepMerge(profile, patch, true)
-        break
+    if (!item) continue
+    const started = performance.now()
+    try {
+      const content = await getOverride(ov, item.ext || 'js')
+      let failed = false
+      let prepend = 0
+      switch (item.ext) {
+        case 'js': {
+          const result = await runOverrideScript(profile, content, item)
+          profile = result.profile
+          failed = result.failed
+          break
+        }
+        case 'yaml': {
+          let patch = parseYaml<Partial<MihomoConfig>>(content)
+          if (typeof patch !== 'object') patch = {}
+          if (Array.isArray(patch['+rules'])) prepend = patch['+rules'].length
+          profile = deepMerge(profile, patch, true)
+          break
+        }
       }
+      trace.record(profile, ov, content, failed, prepend, performance.now() - started)
+    } catch (error) {
+      trace.error(ov, performance.now() - started)
+      throw error
     }
   }
   return profile
@@ -338,7 +371,7 @@ async function runOverrideScript(
   profile: MihomoConfig,
   script: string,
   item: OverrideItem
-): Promise<MihomoConfig> {
+): Promise<{ profile: MihomoConfig; failed: boolean }> {
   const log = (type: string, data: string, flag = 'a'): void => {
     writeFileSync(overridePath(item.id, 'log'), `[${type}] ${data}\n`, {
       encoding: 'utf-8',
@@ -378,10 +411,10 @@ async function runOverrideScript(
       throw new Error('脚本返回值必须是对象')
     }
     log('info', '脚本执行成功')
-    return newProfile
+    return { profile: newProfile, failed: false }
   } catch (e) {
     log('exception', `脚本执行失败：${e}`)
-    return profile
+    return { profile, failed: true }
   }
 }
 

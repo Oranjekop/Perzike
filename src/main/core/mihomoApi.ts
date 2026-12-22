@@ -1,3 +1,4 @@
+import { channel } from 'node:diagnostics_channel'
 import axios, { AxiosInstance } from 'axios'
 import { getAppConfig, getControledMihomoConfig } from '../config'
 import { mainWindow } from '..'
@@ -10,6 +11,19 @@ import { mihomoIpcPath, serviceIpcPath } from '../utils/dirs'
 import { publishMihomoLog } from '../utils/log'
 import { createSignedServiceAxios, getServiceAuthHeaders } from '../service/api'
 import { recordTrafficConnections } from '../resolve/trafficStats'
+
+const connectionSnapshots = channel('perzike:mihomo:connections')
+const speedSamples = channel('perzike:mihomo:speed')
+let trafficSample: { time: number; up: number; down: number } | undefined
+let memorySample: { time: number; bytes: number } | undefined
+
+export function getCoreMetrics() {
+  const cutoff = Date.now() - 5000
+  return {
+    traffic: trafficSample && trafficSample.time >= cutoff ? trafficSample : null,
+    memoryBytes: memorySample && memorySample.time >= cutoff ? memorySample.bytes : null
+  }
+}
 
 let axiosIns: AxiosInstance = null!
 let mihomoTrafficWs: WebSocket | null = null
@@ -97,6 +111,21 @@ export async function mihomoVersion(): Promise<ControllerVersion> {
 export const mihomoConfig = async (): Promise<ControllerConfigs> => {
   const instance = await getAxios()
   return await instance.get('/configs')
+}
+
+export async function mihomoQueryDns(
+  name: string,
+  type: string,
+  signal?: AbortSignal
+): Promise<unknown> {
+  const instance = await getAxios()
+  return await instance.get('/dns/query', {
+    params: { name, type },
+    signal,
+    timeout: 15000,
+    maxRedirects: 0,
+    maxContentLength: 128 * 1024
+  })
 }
 
 export const patchMihomoConfig = async (patch: Partial<ControllerConfigs>): Promise<void> => {
@@ -320,6 +349,7 @@ export const startMihomoTraffic = async (): Promise<void> => {
 }
 
 export const stopMihomoTraffic = (): void => {
+  trafficSample = undefined
   trafficRetry = 10
   if (trafficReconnectTimer) {
     clearTimeout(trafficReconnectTimer)
@@ -338,6 +368,8 @@ const mihomoTraffic = async (): Promise<void> => {
   ws.onmessage = async (e): Promise<void> => {
     const data = e.data as string
     const json = JSON.parse(data) as ControllerTraffic
+    trafficSample = { time: Date.now(), up: json.up, down: json.down }
+    if (speedSamples.hasSubscribers) speedSamples.publish(trafficSample)
     trafficRetry = 10
     try {
       mainWindow?.webContents.send('mihomoTraffic', json)
@@ -383,6 +415,7 @@ export const startMihomoMemory = async (): Promise<void> => {
 }
 
 export const stopMihomoMemory = (): void => {
+  memorySample = undefined
   memoryRetry = 10
   if (memoryReconnectTimer) {
     clearTimeout(memoryReconnectTimer)
@@ -402,7 +435,9 @@ const mihomoMemory = async (): Promise<void> => {
     const data = e.data as string
     memoryRetry = 10
     try {
-      mainWindow?.webContents.send('mihomoMemory', JSON.parse(data) as ControllerMemory)
+      const memory = JSON.parse(data) as ControllerMemory
+      memorySample = { time: Date.now(), bytes: memory.inuse }
+      mainWindow?.webContents.send('mihomoMemory', memory)
     } catch {
       // ignore
     }
@@ -547,6 +582,7 @@ const mihomoConnections = async (): Promise<void> => {
     try {
       const connections = JSON.parse(data) as ControllerConnections
       recordTrafficConnections(connections)
+      if (connectionSnapshots.hasSubscribers) connectionSnapshots.publish(connections)
       mainWindow?.webContents.send('mihomoConnections', connections)
     } catch {
       // ignore

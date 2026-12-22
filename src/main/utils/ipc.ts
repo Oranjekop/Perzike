@@ -123,7 +123,16 @@ import {
   webdavRestore
 } from '../resolve/backup'
 import { getInterfaces } from '../sys/interface'
-import { copyMcpConfig, getMcpSettings, saveMcpSettings } from '../resolve/mcp'
+import {
+  copyMcpConfig,
+  getMcpSettings,
+  saveMcpSettings,
+  previewMcpTools,
+  getMcpToolPanel,
+  testMcpConnection
+} from '../resolve/mcp'
+import { getMcpActivity } from '../resolve/mcpCatalog'
+import { mcpSkill } from '../resolve/mcpSkill'
 import {
   buildContextMenu,
   closeTrayIcon,
@@ -232,11 +241,46 @@ export function registerIpcMainHandlers(): void {
       return saveMcpSettings(update)
     })()
   )
-  ipcMain.handle('copyMcpConfig', (event, candidate: unknown) =>
+  ipcMain.handle('mcpSkill', (event, target: unknown, action: unknown) =>
+    ipcErrorWrapper(async () => {
+      if (!event.senderFrame || event.senderFrame !== mainWindow?.webContents.mainFrame)
+        throw new Error('MCP 设置仅可在主窗口访问')
+      return mcpSkill(target, action)
+    })()
+  )
+  ipcMain.handle('getMcpToolPanel', (event, permissions: unknown, groups: unknown, id: unknown) =>
+    ipcErrorWrapper(async () => {
+      if (!event.senderFrame || event.senderFrame !== mainWindow?.webContents.mainFrame)
+        throw new Error('MCP 设置仅可在主窗口访问')
+      return getMcpToolPanel(permissions, groups, id)
+    })()
+  )
+  ipcMain.handle('getMcpActivity', (event) =>
+    ipcErrorWrapper(async () => {
+      if (event.senderFrame !== mainWindow?.webContents.mainFrame)
+        throw new Error('MCP 设置仅可在主窗口访问')
+      return getMcpActivity()
+    })()
+  )
+  ipcMain.handle('previewMcpTools', (event, permissions: unknown, groups: unknown) =>
+    ipcErrorWrapper(async () => {
+      if (event.senderFrame !== mainWindow?.webContents.mainFrame)
+        throw new Error('MCP 设置仅可在主窗口访问')
+      return previewMcpTools(permissions, groups)
+    })()
+  )
+  ipcMain.handle('testMcpConnection', (event, candidate: unknown) =>
+    ipcErrorWrapper(async () => {
+      if (event.senderFrame !== mainWindow?.webContents.mainFrame)
+        throw new Error('MCP 设置仅可在主窗口访问')
+      return testMcpConnection(candidate)
+    })()
+  )
+  ipcMain.handle('copyMcpConfig', (event, candidate: unknown, format: unknown) =>
     ipcErrorWrapper(async () => {
       if (event.senderFrame !== mainWindow?.webContents.mainFrame)
         throw new Error('MCP 配置仅可在主窗口复制')
-      copyMcpConfig(candidate)
+      copyMcpConfig(candidate, format)
     })()
   )
   ipcMain.handle('mihomoVersion', ipcErrorWrapper(mihomoVersion))

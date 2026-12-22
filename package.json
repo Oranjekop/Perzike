@@ -1,6 +1,6 @@
 {
   "name": "perzike",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "Perzike",
   "main": "./out/main/index.js",
   "author": {
@@ -41,6 +41,7 @@
     "is-cidr": "^6.0.3",
     "is-ip": "^5.0.1",
     "js-yaml": "^5.2.1",
+    "mmdb-lib": "3.0.5",
     "plist": "^3.1.0",
     "webdav": "^5.10.0",
     "ws": "^8.21.0",

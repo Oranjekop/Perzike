@@ -58,6 +58,8 @@ import {
   stopNetworkDetection as stopNetworkDetectionController
 } from './network'
 import { checkProfile } from './profile-check'
+import { clearTemporaryPolicies } from '../resolve/mcpPolicies'
+import { recordEvent } from '../resolve/mcpEvents'
 import {
   dismissNotification,
   showNotification,
@@ -84,6 +86,16 @@ export { getDefaultDevice } from './network'
 const ctlParam = process.platform === 'win32' ? '-ext-ctl-pipe' : '-ext-ctl-unix'
 
 let child: ChildProcess
+let directCoreStartedAt = 0
+
+export function directCorePid(): number | undefined {
+  if (elevatedCorePid) return elevatedCorePid
+  return child?.exitCode === null && !child.killed ? child.pid : undefined
+}
+
+export function directCoreStartTime(): number {
+  return directCorePid() ? directCoreStartedAt : 0
+}
 let retry = 10
 let elevatedCorePid: number | null = null
 let activeCorePermissionMode: NonNullable<AppConfig['corePermissionMode']> | null = null
@@ -96,7 +108,7 @@ let serviceCoreStreamsStarting: Promise<void> | null = null
 let lastServiceCoreEventKey = ''
 let serviceCoreStartupActive = false
 let serviceCoreReconnectResumePromise: Promise<void> | null = null
-let restartCoreTask: Promise<void> | null = null
+let restartCoreTask: Promise<boolean> | null = null
 let restartCoreRequested = false
 const serviceConnectionRetryTimeout = 10000
 const serviceConnectionRetryInterval = 500
@@ -234,6 +246,8 @@ async function startMihomoApiStreams(): Promise<void> {
 }
 
 async function completeCoreInitialization(logLevel?: LogLevel): Promise<void> {
+  recordEvent('core', 'initialized')
+  clearTemporaryPolicies()
   const tasks: Promise<unknown>[] = [
     new Promise<void>((resolve) => setTimeout(resolve, 100)).then(() => {
       mainWindow?.webContents.send('groupsUpdated')
@@ -479,6 +493,7 @@ export async function startCore(detached = false): Promise<Promise<void>[]> {
   if (shouldStartElevatedCoreProcess) {
     await appendAppLog(`[Manager]: Core permission mode: elevated core process\n`)
     elevatedCorePid = await startProcessWithElevation(corePath, spawnArgs)
+    directCoreStartedAt = Date.now()
     activeCorePermissionMode = launchCorePermissionMode
     await writeFile(path.join(dataDir(), 'core.pid'), elevatedCorePid.toString())
     return waitForDirectCoreReadyByPolling(logLevel)
@@ -494,6 +509,7 @@ export async function startCore(detached = false): Promise<Promise<void>[]> {
     env: env
   })
   activeCorePermissionMode = launchCorePermissionMode
+  directCoreStartedAt = Date.now()
   hookWaiter?.attachProcess(child)
   if (child.pid) {
     try {
@@ -509,6 +525,7 @@ export async function startCore(detached = false): Promise<Promise<void>[]> {
     })
   }
   child.on('close', async (code, signal) => {
+    recordEvent('core', 'exited')
     flushDirectCoreLogNotifications()
     await appendAppLog(`[Manager]: Core closed, code: ${code}, signal: ${signal}\n`)
     if (retry) {
@@ -696,6 +713,8 @@ export async function stopCore(force = false): Promise<void> {
     await rm(path.join(dataDir(), 'core.pid')).catch(() => {})
   }
   elevatedCorePid = null
+  directCoreStartedAt = 0
+  clearTemporaryPolicies()
   activeCorePermissionMode = null
 }
 
@@ -754,9 +773,11 @@ async function handleServiceCoreEvent(event: ServiceCoreEvent): Promise<void> {
   )
 
   mainWindow?.webContents.send('core-status-changed', event)
+  recordEvent('core', event.type)
 
   switch (event.type) {
     case 'started':
+      clearTemporaryPolicies()
       await getAxios(true).catch(() => {})
       mainWindow?.webContents.send('core-started', event)
       mainWindow?.webContents.send('groupsUpdated')
@@ -778,6 +799,7 @@ async function handleServiceCoreEvent(event: ServiceCoreEvent): Promise<void> {
     case 'exited':
     case 'failed':
     case 'restart_failed':
+      clearTemporaryPolicies()
       stopMihomoTraffic()
       stopMihomoConnections()
       stopMihomoLogs()
@@ -790,6 +812,7 @@ async function handleServiceCoreEvent(event: ServiceCoreEvent): Promise<void> {
       }
       break
     case 'stopped':
+      clearTemporaryPolicies()
       serviceCoreStreamsActive = false
       mainWindow?.webContents.send('core-stopped', event)
       break
@@ -998,36 +1021,46 @@ function isServiceConnectionError(error: unknown): boolean {
   ].some((fragment) => message.toLowerCase().includes(fragment.toLowerCase()))
 }
 
-async function restartCoreOnce(): Promise<void> {
+async function restartCoreOnce(): Promise<boolean> {
+  recordEvent('core', 'restart_requested')
   try {
     clearTailscaleAuthNotifications()
     await stopCore()
     const promises = await startCore()
     await Promise.all(promises)
+    return true
   } catch (e) {
     void showNotification({ title: '内核启动出错', body: `${e}`, variant: 'danger' })
+    recordEvent('core', 'restart_failed')
+    return false
   }
 }
 
-export async function restartCore(): Promise<void> {
+export async function restartCoreChecked(): Promise<boolean> {
   if (restartCoreTask) {
     restartCoreRequested = true
     return restartCoreTask
   }
 
   restartCoreTask = (async () => {
+    let started: boolean
     do {
       restartCoreRequested = false
-      await restartCoreOnce()
+      started = await restartCoreOnce()
     } while (restartCoreRequested)
+    return started
   })()
 
   try {
-    await restartCoreTask
+    return await restartCoreTask
   } finally {
     restartCoreTask = null
     restartCoreRequested = false
   }
+}
+
+export async function restartCore(): Promise<void> {
+  await restartCoreChecked()
 }
 
 export async function keepCoreAlive(): Promise<void> {

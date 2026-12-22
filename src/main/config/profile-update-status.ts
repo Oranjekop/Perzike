@@ -1,3 +1,5 @@
+import { recordEvent } from '../resolve/mcpEvents'
+
 interface ProfileUpdateStatus {
   lastAttemptAt: string
   lastSuccessAt?: string
@@ -15,6 +17,7 @@ export function forgetProfileUpdateStatus(id: string): void {
 }
 
 export function recordProfileUpdate(id: string, error?: unknown): void {
+  recordEvent('profile', error === undefined ? 'update_success' : 'update_failed')
   const now = new Date().toISOString()
   if (error === undefined) {
     statuses.set(id, { lastAttemptAt: now, lastSuccessAt: now })

@@ -31,6 +31,9 @@ import {
 import { getUserAgent } from './utils/userAgent'
 import { showNotification } from './utils/notification'
 import { initMcp, stopMcp } from './resolve/mcp'
+import { closeLogbook } from './resolve/mcpLogStore'
+import { flushCaptures } from './resolve/mcpCapture'
+import { stopPolicyAvoidance } from './resolve/mcpPolicies'
 import { flushTrafficStats } from './resolve/trafficStats'
 import { cleanupForExit } from './utils/shutdown'
 
@@ -230,13 +233,22 @@ async function quitApplication(useRegistry = false): Promise<void> {
   try {
     await cleanupForExit(
       [
-        { name: 'traffic stats', timeoutMs: 2000, run: flushTrafficStats },
+        { name: 'traffic stats', timeoutMs: 17000, run: flushTrafficStats },
+        { name: 'MCP policy', timeoutMs: 2000, run: stopPolicyAvoidance },
         {
           name: 'system proxy',
           timeoutMs: 5000,
           run: () => triggerSysProxy(false, false, useRegistry)
         },
-        { name: 'core', timeoutMs: 12000, run: () => stopCore() }
+        { name: 'core', timeoutMs: 12000, run: () => stopCore() },
+        {
+          name: 'MCP history',
+          timeoutMs: 2500,
+          run: async () => {
+            const results = await Promise.allSettled([closeLogbook(), flushCaptures()])
+            for (const result of results) if (result.status === 'rejected') throw result.reason
+          }
+        }
       ],
       (name, error) => console.error('[Shutdown] ' + name, error)
     )

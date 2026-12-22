@@ -28,7 +28,7 @@ function profileCheckDetail(output: string, fallback: string): string {
   return detailLines.join('\n') || fallback || 'mihomo 配置校验失败'
 }
 
-export async function checkProfile(): Promise<void> {
+export async function checkProfile(source?: string, timeout?: number): Promise<void> {
   const { core = 'mihomo', diffWorkDir = false, safePaths = [] } = await getAppConfig()
   const { current } = await getProfileConfig()
   const corePath = mihomoCorePath(core)
@@ -43,11 +43,11 @@ export async function checkProfile(): Promise<void> {
       [
         '-t',
         '-f',
-        diffWorkDir ? mihomoWorkConfigPath(current) : mihomoWorkConfigPath('work'),
+        source ?? mihomoWorkConfigPath(diffWorkDir ? current : 'work'),
         '-d',
         mihomoTestDir()
       ],
-      { env }
+      { env, timeout, windowsHide: true }
     )
   } catch (error) {
     if (error instanceof Error) {

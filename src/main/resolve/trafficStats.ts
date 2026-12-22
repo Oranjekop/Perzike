@@ -1,14 +1,17 @@
 import dayjs from 'dayjs'
+import { channel } from 'node:diagnostics_channel'
 import { readFileSync } from 'fs'
-import { mkdir, rename, unlink, writeFile } from 'fs/promises'
+import { mkdir, rename, writeFile } from 'fs/promises'
 import path from 'path'
 import { dataDir } from '../utils/dirs'
+import { clearTrafficHistory, flushTrafficHistory } from './mcpTrafficStore'
 
 const STORE_VERSION = 1
 const RETENTION_DAYS = 400
 const TREND_BUCKET_MS = 5 * 60_000
 const TREND_RETENTION_MS = 7 * 24 * 60 * 60_000
 const WRITE_DELAY = 1500
+const trafficChanges = channel('perzike:traffic:changes')
 const RECORD_SEPARATOR = '\u001f'
 
 interface StoredTrafficRecord {
@@ -24,10 +27,29 @@ interface StoredTrafficDay {
   records: Record<string, StoredTrafficRecord>
 }
 
+export interface TrafficChange {
+  connection: ControllerConnectionDetail
+  date: string
+  now: number
+  host: string
+  strategy: string
+  interfaceName: string
+  uploadDelta: number
+  downloadDelta: number
+  previousTime?: number
+  isNewRequest: boolean
+}
+
 interface StoredTrafficStore {
   version: number
   days: Record<string, StoredTrafficDay>
-  trend?: { since: number; buckets: Record<number, ConnectionCounter> }
+  trend?: {
+    since: number
+    buckets: Record<
+      number,
+      ConnectionCounter & { direct?: ConnectionCounter; legacy?: ConnectionCounter }
+    >
+  }
 }
 
 interface ConnectionCounter {
@@ -42,7 +64,7 @@ interface TrafficRow extends StoredTrafficRecord {
 let store: StoredTrafficStore | null = null
 let writeTimer: NodeJS.Timeout | null = null
 let writeQueue: Promise<void> = Promise.resolve()
-const connectionCounters = new Map<string, ConnectionCounter>()
+const connectionCounters = new Map<string, ConnectionCounter & { time: number }>()
 
 function getStorePath(): string {
   return path.join(dataDir(), 'traffic-stats.json')
@@ -137,11 +159,22 @@ function schedulePersist(): void {
 
   writeTimer = setTimeout(() => {
     writeTimer = null
-    void flushTrafficStats()
+    void persistTrafficStats().catch(() => {
+      console.error('流量统计保存失败，将重试')
+      schedulePersist()
+    })
   }, WRITE_DELAY)
 }
 
 export async function flushTrafficStats(): Promise<void> {
+  const results = await Promise.allSettled([
+    persistTrafficStats().catch(() => persistTrafficStats()),
+    flushTrafficHistory()
+  ])
+  for (const result of results) if (result.status === 'rejected') throw result.reason
+}
+
+async function persistTrafficStats(): Promise<void> {
   if (writeTimer) {
     clearTimeout(writeTimer)
     writeTimer = null
@@ -152,21 +185,13 @@ export async function flushTrafficStats(): Promise<void> {
   const snapshot = JSON.stringify(store)
   const targetPath = getStorePath()
   const tempPath = `${targetPath}.tmp`
-  writeQueue = writeQueue
-    .then(async () => {
-      await mkdir(path.dirname(targetPath), { recursive: true })
-      await writeFile(tempPath, snapshot, 'utf8')
-      if (process.platform === 'win32') {
-        try {
-          await unlink(targetPath)
-        } catch (error) {
-          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-        }
-      }
-      await rename(tempPath, targetPath)
-    })
-    .catch(() => {})
-  await writeQueue
+  const operation = writeQueue.then(async () => {
+    await mkdir(path.dirname(targetPath), { recursive: true })
+    await writeFile(tempPath, snapshot, 'utf8')
+    await rename(tempPath, targetPath)
+  })
+  writeQueue = operation.catch(() => {})
+  await operation
 }
 
 export function recordTrafficConnections(info: ControllerConnections): void {
@@ -179,6 +204,8 @@ export function recordTrafficConnections(info: ControllerConnections): void {
   let changed = false
   let uploadBytes = 0
   let downloadBytes = 0
+  const now = Date.now()
+  const direct = { upload: 0, download: 0 }
 
   for (const connection of info.connections) {
     if (!connection?.id) continue
@@ -194,11 +221,29 @@ export function recordTrafficConnections(info: ControllerConnections): void {
     const downloadDelta = previous && !reset ? download - previous.download : download
     const isNewRequest = previous === undefined || reset
 
-    connectionCounters.set(id, { upload, download })
+    connectionCounters.set(id, { upload, download, time: now })
 
     if (!isNewRequest && uploadDelta <= 0 && downloadDelta <= 0) continue
 
     const { host, strategy, interfaceName } = getConnectionDimensions(connection)
+    if (/^(DIRECT|直连网络)$/i.test(strategy)) {
+      direct.upload += uploadDelta
+      direct.download += downloadDelta
+    }
+    if (trafficChanges.hasSubscribers) {
+      trafficChanges.publish({
+        connection,
+        date,
+        now,
+        host,
+        strategy,
+        interfaceName,
+        uploadDelta,
+        downloadDelta,
+        previousTime: previous?.time,
+        isNewRequest
+      })
+    }
     const recordId = getRecordId(host, strategy, interfaceName)
     const record =
       day.records[recordId] ||
@@ -224,19 +269,24 @@ export function recordTrafficConnections(info: ControllerConnections): void {
   }
 
   if (pruneStore(storeValue)) changed = true
-  const now = Date.now()
   const trend = (storeValue.trend ??= { since: now, buckets: {} })
   const key = Math.floor(now / TREND_BUCKET_MS) * TREND_BUCKET_MS
   const bucket = trend.buckets[key]
   if (!bucket) {
-    trend.buckets[key] = { upload: uploadBytes, download: downloadBytes }
+    trend.buckets[key] = { upload: uploadBytes, download: downloadBytes, direct }
     for (const start of Object.keys(trend.buckets)) {
       if (Number(start) < key - TREND_RETENTION_MS) delete trend.buckets[Number(start)]
     }
     changed = true
   } else if (uploadBytes || downloadBytes) {
+    if (!bucket.direct) {
+      bucket.legacy = { upload: bucket.upload, download: bucket.download }
+      bucket.direct = { upload: 0, download: 0 }
+    }
     bucket.upload += uploadBytes
     bucket.download += downloadBytes
+    bucket.direct.upload += direct.upload
+    bucket.direct.download += direct.download
     changed = true
   }
   if (changed) schedulePersist()
@@ -272,6 +322,51 @@ export function getTrafficTrend(period: 'hour' | 'day' | 'week') {
     asOf: new Date(now).toISOString(),
     points
   }
+}
+
+export function getHourlyTraffic(hours: number) {
+  const trend = loadStore().trend
+  const now = Date.now()
+  const local = new Date(now)
+  const hour = 3600000
+  // Subtract elapsed minutes to preserve repeated local hours at a DST transition.
+  const current = now - local.getMinutes() * 60000 - (now % 60000)
+  const points = Array.from({ length: hours }, (_, index) => {
+    const start = current - (hours - 1 - index) * hour
+    const direct = { upload: 0, download: 0 }
+    const proxy = { upload: 0, download: 0 }
+    const unclassified = { upload: 0, download: 0 }
+    let observedSamples = 0
+    let classifiedSamples = 0
+    for (let time = start; time < start + hour && time <= now; time += TREND_BUCKET_MS) {
+      const bucket = trend?.buckets[time]
+      if (!bucket) continue
+      observedSamples++
+      if (!bucket.direct) {
+        unclassified.upload += getNumber(bucket.upload)
+        unclassified.download += getNumber(bucket.download)
+        continue
+      }
+      classifiedSamples++
+      for (const direction of ['upload', 'download'] as const) {
+        const legacy = getNumber(bucket.legacy?.[direction])
+        unclassified[direction] += legacy
+        const total = Math.max(0, getNumber(bucket[direction]) - legacy)
+        const bytes = Math.min(total, getNumber(bucket.direct[direction]))
+        direct[direction] += bytes
+        proxy[direction] += total - bytes
+      }
+    }
+    return {
+      start: dayjs(start).format(),
+      observedSamples,
+      classifiedSamples,
+      direct: classifiedSamples ? direct : null,
+      proxy: classifiedSamples ? proxy : null,
+      unclassified
+    }
+  })
+  return { hours, sampleMs: TREND_BUCKET_MS, points }
 }
 
 function getPeriodDates(period: TrafficStatsPeriod): string[] {
@@ -406,7 +501,8 @@ export function getTrafficStatsDetail(
 }
 
 export async function clearTrafficStats(): Promise<void> {
+  if (trafficChanges.hasSubscribers) trafficChanges.publish(null)
   store = createStore()
-  connectionCounters.clear()
-  await flushTrafficStats()
+  // Keep live counters as baselines for the next snapshot.
+  await Promise.all([persistTrafficStats(), clearTrafficHistory()])
 }

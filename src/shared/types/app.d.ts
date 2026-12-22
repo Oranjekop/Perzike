@@ -1,14 +1,73 @@
-interface McpSettings {
-  enabled: boolean
-  port: number
+type McpToolGroup =
+  | 'basic'
+  | 'network'
+  | 'rules'
+  | 'traffic'
+  | 'subscriptions'
+  | 'config'
+  | 'management'
+
+interface McpPermissions {
+  allowAutomation: boolean
+  allowPerformance: boolean
+  allowDeviceEdit: boolean
+  allowHistory: boolean
+  allowCapture: boolean
+  allowSecurity: boolean
   allowDelayTest: boolean
+  allowNetworkTest: boolean
+  allowDiagnostics: boolean
+  allowConfigRead: boolean
+  allowRuntime: boolean
+  allowMaintenance: boolean
+  allowUpdates: boolean
+  allowPolicies: boolean
+  allowCore: boolean
   allowProfileSwitch: boolean
   allowProxySwitch: boolean
+  allowBandwidth: boolean
+  allowConfigEdit: boolean
+  allowRollback: boolean
+  allowOverrides: boolean
+}
+
+interface McpToolSelection {
+  disabledTools?: string[]
+  favoriteTools?: string[]
+}
+interface McpClient extends McpToolSelection {
+  toolGroups?: McpToolGroup[]
+  id: string
+  name: string
+  expiresAt?: number
+  remote: boolean
+  permissions: McpPermissions
+}
+
+interface McpRemote {
+  enabled: boolean
+  address: string
+  certificate: string
+  privateKey: string
+}
+
+interface McpSettings extends McpPermissions, McpToolSelection {
+  performanceRetentionDays?: number
+  toolGroups?: McpToolGroup[]
+  trafficRetentionDays?: number
+  enabled: boolean
+  port: number
+  clients: McpClient[]
+  remote: McpRemote
+  remoteRunning: boolean
   hasKey: boolean
   running: boolean
 }
 
-type McpSettingsUpdate = Omit<McpSettings, 'hasKey' | 'running'> & { key?: string }
+type McpSettingsUpdate = Omit<McpSettings, 'hasKey' | 'running' | 'remoteRunning' | 'clients'> & {
+  key?: string
+  clients: (McpClient & { key?: string })[]
+}
 
 interface AppVersion {
   version: string

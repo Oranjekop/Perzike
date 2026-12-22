@@ -429,8 +429,71 @@ export async function saveMcpSettings(update: McpSettingsUpdate): Promise<McpSet
   return ipcErrorWrapper(await window.electron.ipcRenderer.invoke('saveMcpSettings', update))
 }
 
-export async function copyMcpConfig(candidate?: string): Promise<void> {
-  return ipcErrorWrapper(await window.electron.ipcRenderer.invoke('copyMcpConfig', candidate))
+type McpCandidate = string | { id: string; remote: boolean; key?: string }
+export type McpCopyFormat = 'guide' | 'codex' | 'claude' | 'cursor' | 'json' | 'skill'
+
+export async function copyMcpConfig(
+  candidate?: McpCandidate,
+  format?: McpCopyFormat
+): Promise<void> {
+  return ipcErrorWrapper(
+    await window.electron.ipcRenderer.invoke('copyMcpConfig', candidate, format)
+  )
+}
+
+export async function testMcpConnection(
+  candidate?: McpCandidate
+): Promise<{ count: number; elapsedMs: number }> {
+  return ipcErrorWrapper(await window.electron.ipcRenderer.invoke('testMcpConnection', candidate))
+}
+
+export async function previewMcpTools(
+  permissions: McpPermissions,
+  groups?: McpToolGroup[]
+): Promise<string[]> {
+  return ipcErrorWrapper(
+    await window.electron.ipcRenderer.invoke('previewMcpTools', permissions, groups)
+  )
+}
+
+export interface McpPanelTool {
+  name: string
+  description: string
+  parameters: string[]
+  calls: number
+  failed: number
+  averageMs: number
+  bytes: number
+}
+
+export async function getMcpToolPanel(
+  permissions: McpPermissions,
+  groups: McpToolGroup[] | undefined,
+  id: string
+): Promise<{ tools: McpPanelTool[] }> {
+  return ipcErrorWrapper(
+    await window.electron.ipcRenderer.invoke('getMcpToolPanel', permissions, groups, id)
+  )
+}
+
+export type McpSkillTarget = 'codex' | 'claude'
+export type McpSkillAction = 'status' | 'install' | 'update' | 'uninstall'
+
+export async function mcpSkill(
+  target: McpSkillTarget,
+  action: McpSkillAction
+): Promise<{
+  state: 'missing' | 'current' | 'outdated' | 'conflict'
+  version: string
+  installedVersion?: string
+}> {
+  return ipcErrorWrapper(await window.electron.ipcRenderer.invoke('mcpSkill', target, action))
+}
+
+export async function getMcpActivity(): Promise<
+  Record<string, { lastSeen: number; calls: number }>
+> {
+  return ipcErrorWrapper(await window.electron.ipcRenderer.invoke('getMcpActivity'))
 }
 
 export async function openUWPTool(): Promise<void> {
