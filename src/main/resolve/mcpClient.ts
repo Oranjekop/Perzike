@@ -1,6 +1,5 @@
 import { request } from 'node:http'
 import { request as secureRequest } from 'node:https'
-import { z } from 'zod'
 
 export const agentSkill = `---
 name: perzike
@@ -19,30 +18,11 @@ description: 通过已授权的 Perzike MCP 检查 Mihomo 代理、DNS、规则�
 8. 用 get_rule_match_chain 和 get_rule_source_location 定位配置来源。设置自动化时先通过 preview_automation_task 核对触发条件、执行内容及所需授权。
 `
 
-const formatSchema = z.enum(['guide', 'json', 'codex', 'cursor', 'claude']).default('guide')
-export function clientConfig(format: unknown, url: string, key: string, tools: string[]) {
-  const target = formatSchema.parse(format)
-  const headers = { Authorization: 'Bearer ' + key }
-  if (target === 'codex')
-    return (
-      '[mcp_servers.perzike]\nurl = "' +
-      url +
-      '"\nhttp_headers = { Authorization = "' +
-      headers.Authorization +
-      '" }\n'
-    )
-  const perzike = target === 'cursor' ? { url, headers } : { type: 'http', url, headers }
-  const json = JSON.stringify({ mcpServers: { perzike } }, null, 2)
-  if (target !== 'guide') return json
+export function clientConfig(url: string, key: string): string {
+  const perzike = { type: 'http', url, headers: { Authorization: 'Bearer ' + key } }
   return [
-    '请将以下 Perzike MCP 服务添加到 Agent，使用 Streamable HTTP。按你的客户端配置格式映射 URL 和 Authorization 请求头。',
-    '',
-    '```json',
-    json,
-    '```',
-    '',
-    '可用工具：' + tools.join('、') + '。',
-    '接入密钥仅供信任的客户端使用，请勿公开。'
+    '请在当前客户端添加 Perzike MCP 服务，使用 Streamable HTTP。按客户端配置格式写入以下地址和请求头，保留其他服务配置。',
+    JSON.stringify({ mcpServers: { perzike } }, null, 2)
   ].join('\n')
 }
 

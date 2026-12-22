@@ -1,13 +1,12 @@
 import { t } from '../../../../shared/i18n'
 import { useState } from 'react'
 import useSWR from 'swr'
-import { Button, Input, Switch, Select, SelectItem } from '@renderer/components/ui'
+import { Button, Input, Switch } from '@renderer/components/ui'
 import {
   copyMcpConfig,
   getMcpSettings,
   saveMcpSettings,
-  testMcpConnection,
-  type McpCopyFormat
+  testMcpConnection
 } from '@renderer/utils/ipc'
 import { notify } from '@renderer/utils/notification'
 import SettingCard from '@renderer/components/base/base-setting-card'
@@ -84,7 +83,6 @@ function McpConfigForm({
   settings: McpSettings
   onSaved: (settings: McpSettings) => void
 }): React.JSX.Element {
-  const [format, setFormat] = useState<McpCopyFormat>('guide')
   const [testing, setTesting] = useState(false)
   const [key, setKey] = useState('')
   const [enableWithKey, setEnableWithKey] = useState(false)
@@ -176,21 +174,14 @@ function McpConfigForm({
     }
   }
 
-  async function copy(output: McpCopyFormat): Promise<void> {
+  async function copy(): Promise<void> {
     try {
-      await copyMcpConfig(output === 'skill' ? undefined : key || undefined, output)
-      notify(t(output === 'skill' ? 'Skill 已复制' : '接入配置已复制'), { variant: 'success' })
+      await copyMcpConfig(key || undefined)
+      notify(t('安装指令已复制'), { variant: 'success' })
     } catch (error) {
       notify(error, { variant: 'danger' })
     }
   }
-
-  const showOfflineCopy = !settings.running || !enabled
-  const copySkill = (
-    <Button size="sm" color="primary" variant="flat" onPress={() => copy('skill')}>
-      {t('复制 Skill')}
-    </Button>
-  )
 
   return (
     <>
@@ -258,57 +249,35 @@ function McpConfigForm({
         </div>
       </SettingItem>
       {settings.running && enabled && (
-        <>
-          <SettingItem title={t('复制格式')} divider>
-            <Select
-              size="sm"
-              className="w-48"
-              aria-label={t('复制格式')}
-              selectedKeys={[format]}
-              disallowEmptySelection
-              onSelectionChange={({ currentKey }) => setFormat(currentKey as McpCopyFormat)}
-            >
-              <SelectItem key="guide">{t('接入指南')}</SelectItem>
-              <SelectItem key="codex">Codex</SelectItem>
-              <SelectItem key="claude">Claude</SelectItem>
-              <SelectItem key="cursor">Cursor</SelectItem>
-              <SelectItem key="json">JSON</SelectItem>
-              <SelectItem key="skill">Skill</SelectItem>
-            </Select>
-          </SettingItem>
-          <SettingItem title={t('接入地址')} divider>
-            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-              <span className="min-w-0 break-all text-right text-sm">
-                {`http://127.0.0.1:${settings.port}/mcp`}
-              </span>
+        <SettingItem title={t('接入地址')} divider>
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            <span className="min-w-0 break-all text-right text-sm">
+              {`http://127.0.0.1:${settings.port}/mcp`}
+            </span>
+            {settings.hasKey && (
               <div className="flex flex-wrap justify-end gap-2">
-                {format === 'skill' && copySkill}
-                {settings.hasKey && format !== 'skill' && (
-                  <Button
-                    size="sm"
-                    color="primary"
-                    variant="flat"
-                    isDisabled={copyDisabled}
-                    onPress={() => copy(format)}
-                  >
-                    {t('复制接入配置')}
-                  </Button>
-                )}
-                {settings.hasKey && (
-                  <Button
-                    size="sm"
-                    variant="flat"
-                    isLoading={testing}
-                    isDisabled={copyDisabled || testing}
-                    onPress={test}
-                  >
-                    {t('测试连接')}
-                  </Button>
-                )}
+                <Button
+                  size="sm"
+                  color="primary"
+                  variant="flat"
+                  isDisabled={copyDisabled}
+                  onPress={copy}
+                >
+                  {t('复制安装指令')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="flat"
+                  isLoading={testing}
+                  isDisabled={copyDisabled || testing}
+                  onPress={test}
+                >
+                  {t('测试连接')}
+                </Button>
               </div>
-            </div>
-          </SettingItem>
-        </>
+            )}
+          </div>
+        </SettingItem>
       )}
       <NumberSetting
         title={t('端口')}
@@ -332,7 +301,7 @@ function McpConfigForm({
         max={30}
         onCommit={(performanceRetentionDays) => update({ performanceRetentionDays })}
       />
-      <SettingItem title={t('局域网 HTTPS 接入')} divider={remote.enabled || showOfflineCopy}>
+      <SettingItem title={t('局域网 HTTPS 接入')} divider={remote.enabled}>
         <Switch
           size="sm"
           aria-label={t('局域网 HTTPS 接入')}
@@ -354,11 +323,7 @@ function McpConfigForm({
               ['privateKey', 'PEM 私钥路径']
             ] as const
           ).map(([field, label]) => (
-            <SettingItem
-              key={field}
-              title={t(label)}
-              divider={field !== 'privateKey' || showOfflineCopy}
-            >
+            <SettingItem key={field} title={t(label)} divider={field !== 'privateKey'}>
               <Input
                 size="sm"
                 className="w-60 max-w-[56%]"
@@ -374,8 +339,6 @@ function McpConfigForm({
           ))}
         </>
       )}
-
-      {showOfflineCopy && copySkill}
     </>
   )
 }

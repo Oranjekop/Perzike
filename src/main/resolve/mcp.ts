@@ -11,7 +11,7 @@ import { X509Certificate } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { clearDeviceBaselines } from './mcpDeviceIdentity'
 import { pruneCaptures, setCaptureMaintenance } from './mcpCaptureStore'
-import { agentSkill, clientConfig, testEndpoint } from './mcpClient'
+import { clientConfig, testEndpoint } from './mcpClient'
 import {
   filterCatalog,
   registerCatalog,
@@ -263,17 +263,9 @@ export function getMcpToolPanel(permissions: unknown, groups: unknown, id: unkno
   return { tools: panelRows(catalog, clientId) }
 }
 
-export function copyMcpConfig(candidate?: unknown, format?: unknown) {
-  if (format === 'skill') return clipboard.writeText(agentSkill)
-  const { access, key, url } = endpointCredentials(candidate)
-  clipboard.writeText(
-    clientConfig(
-      format,
-      url,
-      key,
-      previewMcpTools(access.permissions, access.toolGroups, access.disabledTools)
-    )
-  )
+export function copyMcpConfig(candidate?: unknown) {
+  const { key, url } = endpointCredentials(candidate)
+  clipboard.writeText(clientConfig(url, key))
 }
 
 export async function testMcpConnection(candidate?: unknown) {

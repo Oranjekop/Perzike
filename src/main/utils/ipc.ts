@@ -276,11 +276,11 @@ export function registerIpcMainHandlers(): void {
       return testMcpConnection(candidate)
     })()
   )
-  ipcMain.handle('copyMcpConfig', (event, candidate: unknown, format: unknown) =>
+  ipcMain.handle('copyMcpConfig', (event, candidate: unknown) =>
     ipcErrorWrapper(async () => {
       if (event.senderFrame !== mainWindow?.webContents.mainFrame)
         throw new Error('MCP 配置仅可在主窗口复制')
-      copyMcpConfig(candidate, format)
+      copyMcpConfig(candidate)
     })()
   )
   ipcMain.handle('mihomoVersion', ipcErrorWrapper(mihomoVersion))

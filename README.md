@@ -28,7 +28,7 @@
 
 ## MCP 接入
 
-MCP 默认关闭。在「应用设置 → MCP 设置」中开启服务。首次开启时会生成密钥，也可以手动输入。点击密钥旁的「保存」后，再点「复制接入配置」，将配置添加到支持 Streamable HTTP 的本机客户端。
+MCP 默认关闭。在「应用设置 → MCP 设置」中开启服务。首次开启时会生成密钥，也可以手动输入。点击密钥旁的「保存」后，点「复制安装指令」，将指令粘贴给支持 Streamable HTTP 的本机 AI 客户端。指令含接入密钥。
 
 本机服务监听 `127.0.0.1`。默认地址为 `http://127.0.0.1:17890/mcp`，端口以设置页为准。客户端使用 `Authorization: Bearer <接入密钥>` 请求头。关闭接入或更换密钥即可撤销旧客户端的访问权限。系统安全存储不可用时，应用重启后需重新输入原密钥才能复制配置。
 
@@ -106,7 +106,6 @@ MCP 默认关闭。在「应用设置 → MCP 设置」中开启服务。首次�
 
 已有的工具分组和单项禁用设置会继续生效。服务启动后可测试接入，测试会使用保存的密钥向本机监听地址请求工具清单。
 
-- 复制格式支持通用接入指南、JSON、Claude、Cursor 和 Codex。Codex 输出 TOML，其他客户端专用格式输出 JSON。配置含接入密钥，Skill 可单独离线复制。
 - `get_mcp_server_status`、`diagnose_mcp_connection` 和 `get_mcp_permissions` 查看监听、当前连接和授权。`search_mcp_tools` 按关键词、分组及只读属性搜索，`get_mcp_tool_details` 返回参数结构。
 - `get_mcp_usage_stats` 和 `get_mcp_error_history` 记录当前客户端的调用统计和最近 100 次失败类别。安全管理权限下，`get_mcp_client_activity` 可查看已授权客户端的活动。
 
@@ -133,7 +132,7 @@ MCP 默认关闭。在「应用设置 → MCP 设置」中开启服务。首次�
 - 连接会话支持 12 个过滤预设，每 5 秒记录时间线。可按客户端设置会话数量、容量及保留天数，上限为 20 个会话、16 MiB、365 天。保留天数为 0 时按数量和容量清理。检索、合并报告和清理工具包括 `get_capture_settings`、`set_capture_settings`、`get_capture_storage_usage`、`search_capture_sessions`、`get_capture_request_detail`、`get_capture_timeline`、`merge_capture_reports`、`delete_capture_session`、`clear_capture_history`。
 - 性能历史需要明细权限。每 2 分钟采样一次，内存默认保留 7 天，可设 1 至 30 天，最多 21,600 条。磁盘统计每分钟最多扫描一次，最多 5,000 项、2 秒。可查询直启或服务内核及界面进程，支持 Prometheus 导出。可用工具有 `get_performance_history`、`get_core_resource_usage`、`get_renderer_resource_usage`、`analyze_memory_growth`、`analyze_cpu_spikes`、`get_network_throughput_history`、`get_cache_statistics`、`get_storage_usage`、`get_performance_baseline`、`export_monitoring_metrics`。
 - 自动化任务需要自动化权限。可按时间、网络变化、节点失败、MCP 订阅或配置更新触发任务，支持订阅阈值提醒和周报。每客户端最多 16 个任务，全局最多 128 个，并发上限为 4，每任务保留最近 10 次执行记录。运行时复核执行、监控及目标工具权限，撤权后任务停用，重新授权后需手动启用。可用工具有 `list_automation_tasks`、`get_automation_task`、`preview_automation_task`、`create_automation_task`、`update_automation_task`、`set_automation_enabled`、`delete_automation_task`、`run_automation_task`、`get_automation_history`、`get_automation_logs`。
-- 工具面板支持搜索、收藏、单项禁用、组合预设导入导出和调用排行。可安装、更新、卸载 Codex 和 Claude 的个人 Skill，检测到自定义修改或更高版本时保留原文件。查询工具依赖、示例、成本、兼容性和会话摘要可用 `get_mcp_tool_groups`、`get_mcp_tool_dependencies`、`get_mcp_tool_examples`、`recommend_mcp_tools`、`get_mcp_tool_cost`、`get_mcp_compatibility`、`get_mcp_api_changes`、`get_mcp_session_summary`。
+- 查询工具依赖、示例、成本、兼容性和会话摘要可用 `get_mcp_tool_groups`、`get_mcp_tool_dependencies`、`get_mcp_tool_examples`、`recommend_mcp_tools`、`get_mcp_tool_cost`、`get_mcp_compatibility`、`get_mcp_api_changes`、`get_mcp_session_summary`。
 
 ## 开发
 

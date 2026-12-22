@@ -430,15 +430,9 @@ export async function saveMcpSettings(update: McpSettingsUpdate): Promise<McpSet
 }
 
 type McpCandidate = string | { id: string; remote: boolean; key?: string }
-export type McpCopyFormat = 'guide' | 'codex' | 'claude' | 'cursor' | 'json' | 'skill'
 
-export async function copyMcpConfig(
-  candidate?: McpCandidate,
-  format?: McpCopyFormat
-): Promise<void> {
-  return ipcErrorWrapper(
-    await window.electron.ipcRenderer.invoke('copyMcpConfig', candidate, format)
-  )
+export async function copyMcpConfig(candidate?: McpCandidate): Promise<void> {
+  return ipcErrorWrapper(await window.electron.ipcRenderer.invoke('copyMcpConfig', candidate))
 }
 
 export async function testMcpConnection(
