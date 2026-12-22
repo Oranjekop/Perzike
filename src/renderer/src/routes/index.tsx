@@ -2,7 +2,6 @@ import { Navigate } from 'react-router-dom'
 import Override from '@renderer/pages/override'
 import Proxies from '@renderer/pages/proxies'
 import Rules from '@renderer/pages/rules'
-import Mcp from '@renderer/pages/mcp'
 import Settings from '@renderer/pages/settings'
 import Profiles from '@renderer/pages/profiles'
 import Logs from '@renderer/pages/logs'
@@ -67,10 +66,6 @@ const routes = [
   {
     path: '/profiles',
     element: <Profiles />
-  },
-  {
-    path: '/mcp',
-    element: <Mcp />
   },
   {
     path: '/settings',

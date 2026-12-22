@@ -317,7 +317,7 @@ app.whenReady().then(async () => {
   await initMcp().catch(() => {
     void showNotification({
       title: 'MCP 启动失败',
-      body: '请在侧栏的 MCP 页面检查端口和密钥。',
+      body: '请检查应用设置中的 MCP 端口和密钥。',
       variant: 'danger'
     })
   })

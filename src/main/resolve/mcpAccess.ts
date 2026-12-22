@@ -46,6 +46,11 @@ export const permissionSchema = z.object({
   allowOverrides: z.boolean().default(false)
 })
 
+// Only the local master key gets full permissions. Client permissions are stored separately.
+export const fullPermissions = permissionSchema.parse(
+  Object.fromEntries(permissionSchema.keyof().options.map((key) => [key, true]))
+)
+
 const remoteSchema = z.object({
   enabled: z.boolean().default(false),
   address: z.string().trim().max(64).default(''),
@@ -86,7 +91,11 @@ export const settingsSchema = baseSchema
     keyHash: credential.keyHash.optional(),
     clients: z.array(clientSchema.extend(credential)).max(32).default([])
   })
-  .transform((data) => ({ ...data, remote: data.remote ?? remoteSchema.parse({}) }))
+  .transform((data) => ({
+    ...data,
+    ...fullPermissions,
+    remote: data.remote ?? remoteSchema.parse({})
+  }))
 export type StoredSettings = z.infer<typeof settingsSchema>
 const updateSchema = baseSchema
   .extend({
@@ -218,7 +227,21 @@ export function prepareSettings(
   previous: StoredSettings,
   session: Map<string, string>
 ) {
-  const update = updateSchema.safeParse(input)
+  // Apply each field to the latest committed settings inside the write queue.
+  const update = updateSchema.safeParse(
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? {
+          enabled: previous.enabled,
+          port: previous.port,
+          trafficRetentionDays: previous.trafficRetentionDays,
+          performanceRetentionDays: previous.performanceRetentionDays,
+          toolGroups: previous.toolGroups,
+          disabledTools: previous.disabledTools,
+          favoriteTools: previous.favoriteTools,
+          ...input
+        }
+      : input
+  )
   if (!update.success)
     throw new Error(
       '请检查 MCP 端口、客户端名称、有效期和密钥（32–128 位字母、数字、短横线或下划线）'
@@ -248,6 +271,7 @@ export function prepareSettings(
   })
   const next: StoredSettings = {
     ...base,
+    ...fullPermissions,
     ...store(key, previous),
     remote: remote ?? previous.remote,
     clients: savedClients

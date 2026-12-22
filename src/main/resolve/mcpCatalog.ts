@@ -2,7 +2,7 @@ import type { McpServer, RegisteredTool } from '@modelcontextprotocol/sdk/server
 import { normalizeObjectSchema } from '@modelcontextprotocol/sdk/server/zod-compat.js'
 import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-schema-compat.js'
 import { z } from 'zod'
-import { permissionSchema, toolGroup, type McpAccess } from './mcpAccess'
+import { fullPermissions, permissionSchema, toolGroup, type McpAccess } from './mcpAccess'
 import { toolMetadata } from './mcpToolGuide'
 import type { ManagementContext } from './mcpManagement'
 
@@ -111,11 +111,10 @@ export function configurePermissionLookup(list: (permissions: McpPermissions) =>
 export function requiredPermissions(name: string): (keyof McpPermissions)[] {
   if (!prerequisites.size && registeredNames) {
     const keys = permissionSchema.keyof().options
-    const full = permissionSchema.parse(Object.fromEntries(keys.map((key) => [key, true])))
-    const names = registeredNames(full)
+    const names = registeredNames(fullPermissions)
     for (const tool of names) prerequisites.set(tool, [])
     for (const key of keys) {
-      const available = new Set(registeredNames({ ...full, [key]: false }))
+      const available = new Set(registeredNames({ ...fullPermissions, [key]: false }))
       for (const tool of names) if (!available.has(tool)) prerequisites.get(tool)!.push(key)
     }
   }

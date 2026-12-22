@@ -28,11 +28,11 @@
 
 ## MCP 接入
 
-MCP 默认关闭。在侧栏的「MCP」中开启服务，输入或生成密钥并保存，再点「复制接入配置」，将配置添加到支持 Streamable HTTP 的本机客户端。
+MCP 默认关闭。在「应用设置 → MCP 设置」中开启服务。首次开启时会生成密钥，也可以手动输入。点击密钥旁的「保存」后，再点「复制接入配置」，将配置添加到支持 Streamable HTTP 的本机客户端。
 
 本机服务监听 `127.0.0.1`。默认地址为 `http://127.0.0.1:17890/mcp`，端口以设置页为准。客户端使用 `Authorization: Bearer <接入密钥>` 请求头。关闭接入或更换密钥即可撤销旧客户端的访问权限。系统安全存储不可用时，应用重启后需重新输入原密钥才能复制配置。
 
-本机主密钥可选基础只读、只读诊断、网络测试、代理管理或完整管理。已有独立客户端沿用各自的密钥、有效期和权限。
+本机主密钥默认拥有全部管理权限，升级后已有本机主密钥也会获得全部权限。已有独立客户端沿用各自的密钥、有效期和权限。
 
 局域网 HTTPS 默认关闭。开启时填写本机私网 IPv4 地址、PEM 证书和私钥路径。地址须位于 `10.0.0.0/8`、`172.16.0.0/12` 或 `192.168.0.0/16`，有效证书的 IP SAN 须包含该地址，客户端需信任签发证书的 CA。局域网接入需要已获局域网授权的独立客户端。局域网与本机使用相同端口，主密钥限本机使用。
 
@@ -50,7 +50,7 @@ MCP 默认关闭。在侧栏的「MCP」中开启服务，输入或生成密钥�
 
 资源 `perzike://network`、`perzike://rules` 和 `perzike://traffic` 提供网络、规则和流量摘要。可通过 `troubleshoot_proxy`、`diagnose_dns`、`check_routing`、`choose_proxy` 和 `troubleshoot_subscription` 发起排查。`run_network_diagnostics` 默认检查本机状态，主动探测需开启网络测试。
 
-以下权限默认关闭，可在 MCP 设置中分别开启：
+本机主密钥包含以下权限。
 
 - **允许查看网络、连接和日志明细** 开放网卡、网关、系统 DNS 和默认路由详情。`list_connections` 查询活动连接、持续时间与上下行速度，`get_connection_detail` 按 ID 查询连接，`list_recent_connections` 查询授权后观测到的最近 30 分钟内最多 2,000 条连接，可用 `status: "closed"` 筛选已从快照消失的连接。采样间隔内结束的短连接可能漏记。关闭权限或更换密钥会清空连接历史和事件。`get_recent_events` 查看最近 200 条内核、网络、订阅和策略事件。`search_logs` 按时间、级别和关键词检索脱敏后的内核缓存日志。
   - `diagnose_domain` 默认在本地结合实际连接、错误、规则推演和节点健康排障。`search_rule_set` 搜索本地规则集。`explain_connection` 可根据当前规则集推断内部条目，实际规则和策略链取自连接记录。
@@ -102,9 +102,9 @@ MCP 默认关闭。在侧栏的「MCP」中开启服务，输入或生成密钥�
 - 同时开启明细和配置读取后，`find_unused_rules` 检查零命中规则，`analyze_rule_conflicts` 检查遮蔽和冲突。`simulate_config_change` 可重放最近连接或提供最多 32 个目标，例如 `{"changes":{"prependRules":["DOMAIN,example.org,DIRECT"]},"targets":[{"domain":"example.org","port":443,"protocol":"tcp"}]}`。结果列出前后命中规则、策略转移、出口与前置代理链。
 - `diagnose_application` 按进程分析连接，`diagnose_website` 默认只使用本地证据，主动访问需要网络测试权限。`get_health_report` 查询网络、内核和代理状态。`create_diagnostic_snapshot` 为每个客户端保留最多 8 份内存快照，`compare_diagnostic_snapshots` 对比两份快照或当前状态。更改授权、监听配置或退出时清空。
 
-### 权限预设和接入自检
+### 接入自检
 
-在 MCP 页面为本机主密钥选择权限预设。已有的工具分组和单项禁用设置会继续生效。服务启动后可测试接入，测试会使用保存的密钥向本机监听地址请求工具清单。
+已有的工具分组和单项禁用设置会继续生效。服务启动后可测试接入，测试会使用保存的密钥向本机监听地址请求工具清单。
 
 - 复制格式支持通用接入指南、JSON、Claude、Cursor 和 Codex。Codex 输出 TOML，其他客户端专用格式输出 JSON。配置含接入密钥，Skill 可单独离线复制。
 - `get_mcp_server_status`、`diagnose_mcp_connection` 和 `get_mcp_permissions` 查看监听、当前连接和授权。`search_mcp_tools` 按关键词、分组及只读属性搜索，`get_mcp_tool_details` 返回参数结构。
@@ -131,8 +131,8 @@ MCP 默认关闭。在侧栏的「MCP」中开启服务，输入或生成密钥�
 ### 采集、性能和自动化
 
 - 连接会话支持 12 个过滤预设，每 5 秒记录时间线。可按客户端设置会话数量、容量及保留天数，上限为 20 个会话、16 MiB、365 天。保留天数为 0 时按数量和容量清理。检索、合并报告和清理工具包括 `get_capture_settings`、`set_capture_settings`、`get_capture_storage_usage`、`search_capture_sessions`、`get_capture_request_detail`、`get_capture_timeline`、`merge_capture_reports`、`delete_capture_session`、`clear_capture_history`。
-- 性能历史权限默认关闭，需同时允许明细。每 2 分钟采样一次，内存默认保留 7 天，可设 1 至 30 天，最多 21,600 条。磁盘统计每分钟最多扫描一次，最多 5,000 项、2 秒。可查询直启或服务内核及界面进程，支持 Prometheus 导出。可用工具有 `get_performance_history`、`get_core_resource_usage`、`get_renderer_resource_usage`、`analyze_memory_growth`、`analyze_cpu_spikes`、`get_network_throughput_history`、`get_cache_statistics`、`get_storage_usage`、`get_performance_baseline`、`export_monitoring_metrics`。
-- 自动化权限默认关闭。可按时间、网络变化、节点失败、MCP 订阅或配置更新触发任务，支持订阅阈值提醒和周报。每客户端最多 16 个任务，全局最多 128 个，并发上限为 4，每任务保留最近 10 次执行记录。运行时复核执行、监控及目标工具权限，撤权后任务停用，重新授权后需手动启用。可用工具有 `list_automation_tasks`、`get_automation_task`、`preview_automation_task`、`create_automation_task`、`update_automation_task`、`set_automation_enabled`、`delete_automation_task`、`run_automation_task`、`get_automation_history`、`get_automation_logs`。
+- 性能历史需要明细权限。每 2 分钟采样一次，内存默认保留 7 天，可设 1 至 30 天，最多 21,600 条。磁盘统计每分钟最多扫描一次，最多 5,000 项、2 秒。可查询直启或服务内核及界面进程，支持 Prometheus 导出。可用工具有 `get_performance_history`、`get_core_resource_usage`、`get_renderer_resource_usage`、`analyze_memory_growth`、`analyze_cpu_spikes`、`get_network_throughput_history`、`get_cache_statistics`、`get_storage_usage`、`get_performance_baseline`、`export_monitoring_metrics`。
+- 自动化任务需要自动化权限。可按时间、网络变化、节点失败、MCP 订阅或配置更新触发任务，支持订阅阈值提醒和周报。每客户端最多 16 个任务，全局最多 128 个，并发上限为 4，每任务保留最近 10 次执行记录。运行时复核执行、监控及目标工具权限，撤权后任务停用，重新授权后需手动启用。可用工具有 `list_automation_tasks`、`get_automation_task`、`preview_automation_task`、`create_automation_task`、`update_automation_task`、`set_automation_enabled`、`delete_automation_task`、`run_automation_task`、`get_automation_history`、`get_automation_logs`。
 - 工具面板支持搜索、收藏、单项禁用、组合预设导入导出和调用排行。可安装、更新、卸载 Codex 和 Claude 的个人 Skill，检测到自定义修改或更高版本时保留原文件。查询工具依赖、示例、成本、兼容性和会话摘要可用 `get_mcp_tool_groups`、`get_mcp_tool_dependencies`、`get_mcp_tool_examples`、`recommend_mcp_tools`、`get_mcp_tool_cost`、`get_mcp_compatibility`、`get_mcp_api_changes`、`get_mcp_session_summary`。
 
 ## 开发

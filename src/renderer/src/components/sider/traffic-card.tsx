@@ -3,7 +3,6 @@ import SidebarNavButton from './sidebar-nav-button'
 import { Button, Card, CardBody, CardFooter } from '@renderer/components/ui'
 import { useAppConfig } from '@renderer/hooks/use-app-config'
 import React from 'react'
-import { SiModelcontextprotocol } from 'react-icons/si'
 import { IoStatsChartOutline } from 'react-icons/io5'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSortable } from '@dnd-kit/sortable'
@@ -13,20 +12,12 @@ interface Props {
   iconOnly?: boolean
 }
 
-interface NavigationCardProps extends Props {
-  id: 'traffic' | 'mcp'
-}
-
-const NavigationCard: React.FC<NavigationCardProps> = ({ id, iconOnly }) => {
+const TrafficCard: React.FC<Props> = ({ iconOnly }) => {
   const { appConfig } = useAppConfig()
-  const { disableAnimation = false } = appConfig || {}
-  const status = appConfig?.[`${id}CardStatus`] ?? 'col-span-1'
-  const route = `/${id}`
-  const Icon = id === 'mcp' ? SiModelcontextprotocol : IoStatsChartOutline
-  const label = id === 'mcp' ? 'MCP' : t('流量统计')
+  const { trafficCardStatus = 'col-span-1', disableAnimation = false } = appConfig || {}
   const location = useLocation()
   const navigate = useNavigate()
-  const match = location.pathname.includes(route)
+  const match = location.pathname.includes('/traffic')
   const {
     attributes,
     listeners,
@@ -34,20 +25,20 @@ const NavigationCard: React.FC<NavigationCardProps> = ({ id, iconOnly }) => {
     transform: tf,
     transition,
     isDragging
-  } = useSortable({ id })
+  } = useSortable({ id: 'traffic' })
   const transform = tf ? { x: tf.x, y: tf.y, scaleX: 1, scaleY: 1 } : null
 
   if (iconOnly) {
     return (
-      <div className={`${status} flex justify-center`}>
+      <div className={`${trafficCardStatus} flex justify-center`}>
         <SidebarNavButton
-          label={label}
+          label={t('流量统计')}
           size="sm"
           color={match ? 'primary' : 'default'}
           variant={match ? 'solid' : 'light'}
-          onPress={() => navigate(route)}
+          onPress={() => navigate('/traffic')}
         >
-          <Icon className="text-[20px]" />
+          <IoStatsChartOutline className="text-[20px]" />
         </SidebarNavButton>
       </div>
     )
@@ -62,7 +53,7 @@ const NavigationCard: React.FC<NavigationCardProps> = ({ id, iconOnly }) => {
         transition,
         zIndex: isDragging ? 'calc(infinity)' : undefined
       }}
-      className={`${status} ${id}-card`}
+      className={`${trafficCardStatus} traffic-card`}
     >
       <Card
         fullWidth
@@ -78,7 +69,7 @@ const NavigationCard: React.FC<NavigationCardProps> = ({ id, iconOnly }) => {
               variant="flat"
               color="default"
             >
-              <Icon
+              <IoStatsChartOutline
                 className={`${match ? 'text-primary-foreground' : 'text-foreground'} text-[24px] font-bold`}
               />
             </Button>
@@ -88,7 +79,7 @@ const NavigationCard: React.FC<NavigationCardProps> = ({ id, iconOnly }) => {
           <h3
             className={`text-md font-bold ${match ? 'text-primary-foreground' : 'text-foreground'}`}
           >
-            {label}
+            {t('流量统计')}
           </h3>
         </CardFooter>
       </Card>
@@ -96,5 +87,4 @@ const NavigationCard: React.FC<NavigationCardProps> = ({ id, iconOnly }) => {
   )
 }
 
-export const TrafficCard: React.FC<Props> = (props) => <NavigationCard id="traffic" {...props} />
-export const McpCard: React.FC<Props> = (props) => <NavigationCard id="mcp" {...props} />
+export default TrafficCard
