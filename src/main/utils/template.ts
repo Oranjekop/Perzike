@@ -43,7 +43,9 @@ export const defaultConfig: AppConfig = {
     'resource',
     'override',
     'log',
-    'substore'
+    'substore',
+    'traffic',
+    'mcp'
   ],
   siderWidth: 250,
   sysProxy: { enable: false, mode: 'manual' },

@@ -66,7 +66,7 @@ interface McpSettings extends McpPermissions, McpToolSelection {
 
 type McpSettingsUpdate = Omit<McpSettings, 'hasKey' | 'running' | 'remoteRunning' | 'clients'> & {
   key?: string
-  clients: (McpClient & { key?: string })[]
+  clients?: (McpClient & { key?: string })[]
 }
 
 interface AppVersion {
@@ -127,6 +127,7 @@ interface AppConfig {
   showFloatingWindow?: boolean
   connectionCardStatus?: CardStatus
   trafficCardStatus?: CardStatus
+  mcpCardStatus?: CardStatus
   dnsCardStatus?: CardStatus
   logCardStatus?: CardStatus
   pauseSSID?: string[]

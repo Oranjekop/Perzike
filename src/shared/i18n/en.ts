@@ -979,7 +979,7 @@ export const english: Readonly<Record<string, string>> = {
   '第 {0} / {1} 页，每页 {2} 条': 'Page {0} of {1}, {2} per page',
   应用初始化失败: 'Could not initialize the app',
   'MCP 启动失败': 'Could not start MCP',
-  '请检查应用设置中的 MCP 端口和密钥。': 'Check the MCP port and access key in Settings.',
+  '请在侧栏的 MCP 页面检查端口和密钥。': 'Open MCP in the sidebar and check the port and access key.',
   系统代理启用失败: 'Could not enable the system proxy',
   内核启动出错: 'Could not start the core',
   订阅导入成功: 'Subscription imported',

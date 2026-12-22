@@ -9,6 +9,7 @@ const statusKeys: Record<string, keyof AppConfig> = {
   sniff: 'sniffCardStatus',
   connection: 'connectionCardStatus',
   traffic: 'trafficCardStatus',
+  mcp: 'mcpCardStatus',
   mihomo: 'mihomoCoreCardStatus',
   rule: 'ruleCardStatus',
   resource: 'resourceCardStatus',

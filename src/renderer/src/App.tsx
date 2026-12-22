@@ -29,7 +29,7 @@ import DNSCard from '@renderer/components/sider/dns-card'
 import SniffCard from '@renderer/components/sider/sniff-card'
 import OverrideCard from '@renderer/components/sider/override-card'
 import ConnCard from '@renderer/components/sider/conn-card'
-import TrafficCard from '@renderer/components/sider/traffic-card'
+import { McpCard, TrafficCard } from '@renderer/components/sider/navigation-card'
 import LogCard from '@renderer/components/sider/log-card'
 import MihomoCoreCard from '@renderer/components/sider/mihomo-core-card'
 import ResourceCard from '@renderer/components/sider/resource-card'
@@ -66,7 +66,8 @@ const defaultSiderOrder = [
   'resource',
   'override',
   'log',
-  'substore'
+  'substore',
+  'mcp'
 ]
 
 const siderCardRouteMap = {
@@ -77,6 +78,7 @@ const siderCardRouteMap = {
   'mihomo-core-card': '/mihomo',
   'conn-card': '/connections',
   'traffic-card': '/traffic',
+  'mcp-card': '/mcp',
   'dns-card': '/dns',
   'sniff-card': '/sniffer',
   'log-card': '/logs',
@@ -117,8 +119,9 @@ const App: React.FC = () => {
   }, [disableAnimation])
   const siderOrderArray = useMemo(() => {
     if (!siderOrder) return defaultSiderOrder
-    if (siderOrder.length === 0 || siderOrder.includes('traffic')) return siderOrder
-    return [...siderOrder, 'traffic']
+    if (siderOrder.length === 0) return siderOrder
+    const missing = ['traffic', 'mcp'].filter((id) => !siderOrder.includes(id))
+    return missing.length ? [...siderOrder, ...missing] : siderOrder
   }, [siderOrder])
   const narrowWidth = platform === 'darwin' ? 78 : 60
   const [order, setOrder] = useState(siderOrderArray)
@@ -246,6 +249,7 @@ const App: React.FC = () => {
     mihomo: MihomoCoreCard,
     connection: ConnCard,
     traffic: TrafficCard,
+    mcp: McpCard,
     dns: DNSCard,
     sniff: SniffCard,
     log: LogCard,
